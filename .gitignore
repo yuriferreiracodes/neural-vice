@@ -1,0 +1,37 @@
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.pytest_cache/
+e2e/screenshots/
+e2e/node_modules/
+.vite/
+
+# Build caches
+*.tsbuildinfo
+
+# Local config (keep the example)
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*.log
+*.blend1
+
+# Python outside Docker
+.venv/
+venv/
+
+# Asset pipeline intermediates (rebuilt by tools/blender)
+assets-src/build/
+
+# Meshy source meshes (~58 MB). Not in the repo: the game does not need them, the
+# game-ready models are in frontend/public. Download them as described in the README.
+assets-src/characters/*.glb

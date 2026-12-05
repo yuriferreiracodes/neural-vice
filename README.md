@@ -1,0 +1,229 @@
+# Neural Vice
+
+A 3D game for the browser. It is 1986, in a neon art-deco bar in Port Neon. The look is
+like a late PS2 game, with pink and aqua neon. The camera is behind the player, like in
+GTA. You can talk to a detective. An AI plays him (LangChain + OpenAI). Daisy, by the
+pillar across from him, only ever says one line.
+
+**Stack:** React 19, TypeScript, Three.js, React Three Fiber, Rapier (frontend) ·
+FastAPI + MySQL (backend) · Docker Compose.
+
+## Quick start
+
+You only need Docker. You do not need Node.js or Python.
+
+```bash
+cp .env.example .env        # then put your key in OPENAI_API_KEY
+docker compose up --build
+```
+
+Open **http://localhost:5173** and click to start.
+
+The detective uses OpenAI, so set `OPENAI_API_KEY` in `.env`. The key stays on the
+server, and `.env` is not in git. With no key, the game runs, but the chat says the AI is
+not set. To play offline with fixed lines, set `NPC_RESPONDER=scripted`.
+
+**Voice chat:** turn it on in the title screen. In a talk, hold **E**, speak, then let
+go. Your browser turns your voice into text (Chrome or Edge). The detective speaks with
+an OpenAI voice. `OPENAI_TTS_MODEL` sets the model (default `gpt-audio-1.5`;
+`gpt-4o-mini-tts` sounds flatter and will stop on 2027-01-06). Each NPC has `voice` and
+`voice_instructions` in `npcs.json`.
+
+**Language:** set `GAME_LANGUAGE` in `.env` (`en` or `pt-BR`). It changes the menus and
+the NPCs together. Then run `docker compose up -d`. Texts: `frontend/src/i18n.ts`
+(menus), `backend/app/data/npcs.json` (`translations`), `backend/app/i18n.py` (AI rules).
+
+| Service    | URL                              | Notes                              |
+|------------|----------------------------------|------------------------------------|
+| `frontend` | http://localhost:5173            | Vite, hot reload, proxy for `/api` |
+| `backend`  | http://localhost:8000/api/health | FastAPI, docs at `/docs`           |
+| `db`       | internal only                    | MySQL 8.4, volume `mysqldata`      |
+
+## Controls
+
+| Key                          | Action                                        |
+|------------------------------|-----------------------------------------------|
+| `W` `A` `S` `D`              | Move                                          |
+| `Shift`                      | Run                                           |
+| Mouse                        | Turn the camera                               |
+| `E`                          | Talk to a near NPC (when you see `[E] Talk`)  |
+| Type + `Enter`               | Say something                                 |
+| Hold `E` in a talk           | Speak (voice chat on). Let go to send         |
+| `Enter` (empty)              | Skip the NPC's typing                         |
+| `Esc`                        | Leave a talk / pause                          |
+
+## Development
+
+- **Hot reload:** `frontend/` and `backend/app/` are mounted, so changes show at once.
+  If not (for example, WSL on a Windows drive), set `VITE_USE_POLLING=true`.
+- **Packages:** `node_modules` is in a Docker volume. To add a package:
+  ```bash
+  docker compose run --rm --no-deps frontend npm install <pkg>
+  ```
+  The container installs again when `package-lock.json` changes.
+- **Check and build:**
+  ```bash
+  docker compose run --rm --no-deps frontend npm run typecheck
+  docker compose run --rm --no-deps frontend npm run build
+  ```
+  Both Dockerfiles have a `prod` target (nginx, and uvicorn as non-root).
+- **Reset the database:** `docker compose down -v`. NPCs in `backend/app/data/npcs.json`
+  load again at each backend start, so edit that file to change an NPC. Schema changes go
+  in `MIGRATIONS` (`backend/app/db.py`).
+- **Settings:** all come from environment variables. `.env.example` lists them.
+
+### Browser smoke test
+
+A Playwright container plays the real game in headless Chromium. It checks movement,
+collisions, the camera, the talk cue and a full chat. Screenshots go to
+`e2e/screenshots/`.
+
+```bash
+docker compose up -d --build
+docker compose --profile test run --rm e2e
+```
+
+### Character pipeline
+
+Blender (in a container) turns a heavy AI mesh (from Meshy or Tripo) into a light,
+animated character.
+
+> You do not need this to play or to work on the game. The ready characters are in
+> `frontend/public/assets/models/characters/`. The Meshy source files
+> (`assets-src/characters/*.glb`, ~58 MB) are not in git. Download them from the
+> `sources` release of this repo:
+>
+> ```bash
+> gh release download sources --pattern '*.glb' --dir assets-src/characters
+> ```
+
+```bash
+# 1. weld, cut to ~6k triangles, new UV, bake a 512 px texture
+docker compose run --rm blender tools/blender/prepare_character.py -- \
+  assets-src/characters/player_meshy.glb assets-src/build/player_low.blend 1.8 6000 512 assets-src/build/player_low
+# 2. make the skeleton and weights, add idle/walk/run, export
+docker compose run --rm blender tools/blender/rig_character.py -- \
+  assets-src/build/player_low.blend frontend/public/assets/models/characters/player.glb assets-src/build/rig \
+  --portrait frontend/public/assets/portraits/player.png
+```
+
+The detective is the same: `detective_meshy.glb`, height `1.78`, `--idle crossed` and
+`--portrait frontend/public/assets/portraits/detective.png`. Daisy: `daisy_meshy.glb`,
+height `1.68`, `--portrait frontend/public/assets/portraits/daisy.png`.
+
+Previews go to `assets-src/build/`. The clips are `idle`, `walk` and `run`.
+`--portrait` makes the 256 px head picture. `NEURAL_RIG` in `characters/rig.ts` maps
+the clips.
+
+### Debugging
+
+- `http://localhost:5173/?colliders` shows the collider wireframes.
+- `http://localhost:5173/?res=480` sets the render height (`LOOK.targetHeight`).
+- In dev, `window.__nv` has `player()`, `camera()`, `state()`, `teleport(x, z, yaw?)` and
+  `setCamera(yaw, pitch?)`.
+
+## Architecture
+
+```
+frontend/src/
+  game/
+    config.ts            all settings: speed, camera, look, collision groups
+    runtime.ts           per-frame state (player, camera), outside React
+    session.ts           start, pause, open/close talk, pointer lock
+    Game.tsx             Canvas, physics, scene
+    input/               keys and pointer lock
+    player/Player.tsx    capsule + Rapier character controller
+    camera/              orbit camera with wall collision
+    characters/          GLTF loader, animations, rig profiles, head look-at
+    npc/                 NPC list, NPC component, [E] cue, range check
+    world/               the bar: room, counter, lounge, decor, lights, palette
+    rendering/           bloom + color grade
+  dialogue/              types, HTTP source, store
+  voice/                 speech recognition (player), NPC voice playback
+  state/gameStore.ts     game phase, near NPC, pointer lock
+  ui/                    title, pause, HUD, dialogue box
+backend/app/
+  main.py                FastAPI routes (list at /docs)
+  responders.py          who writes the NPC replies (openai or scripted)
+  openai_responder.py    LangChain chain -> OpenAI
+  prompts.py             shared system prompt for AI NPCs
+  i18n.py                languages and AI language rules
+  speech.py              NPC voice: GET /api/messages/{id}/speech (MP3)
+  schemas.py             NPC and conversation schemas
+  repository.py, db.py   MySQL access and migrations
+  data/npcs.json         NPC profiles
+```
+
+Key decisions:
+
+- **Movement:** Rapier's kinematic character controller, in `useBeforePhysicsStep`.
+  Slide, autostep and snap-to-ground use the exact collider state of that step. The
+  animation follows the real speed, so a player who pushes a wall plays idle, not run.
+- **Camera:** five rays from the pivot hit only the world, not stools, chairs or NPCs.
+  The camera moves in fast and out slowly. It turns behind a walking player after 1
+  second without mouse input. Running pulls it back and widens the FOV. Tune it in
+  `CAMERA`.
+- **Look** (`LOOK` in `config.ts`): the scene renders at about 480 lines (PS2 size) and
+  is scaled up. Then: bloom, ACES tone mapping, a purple and warm color grade, and a
+  vignette. Lights have GTA-style coronas (`world/Corona.tsx`). All colors are in
+  `world/palette.ts`.
+- **Props made in code:** the props you see up close are built in code, not loaded as
+  models, so they keep the PS2 look and stay light:
+  - `world/Palm.tsx`: potted palms. Each frond is real geometry (a midrib and about 50
+    folded leaflets), with no cut-out texture, so the edges stay clean up close. Each palm
+    has three layers of fronds (young, mature, old), a bent trunk with rings, and an
+    art-deco pot. `Succulent` is the small plant on the coffee table.
+  - `world/Sofa.tsx`: the lounge sofa and armchairs (`Sofa`, with `seats` 3 or 1) have
+    rounded cushions, velvet, and chrome feet. `CoffeeTable` is lacquer with a chrome
+    edge. Change the colors in `SOFA_COLOR` and `PILLOW_COLOR`.
+  - `world/BackBar.tsx`: bottles in four shapes (wine, whiskey, liqueur, gin), with
+    labels and caps, and a warm light strip under each shelf. Each shape takes two draw
+    calls (bottles and labels).
+  - `world/BarCounter.tsx`: see-through tumblers and a martini glass.
+
+  The other props (lamp, frames, rug, chairs, round tables, door, crates, jars) are still
+  KayKit models.
+- **Conversations:** free text. The frontend sends the player's text to the backend. The
+  backend saves every message in MySQL (`conversations`, `messages`) and asks a
+  `Responder` (`NPC_RESPONDER`):
+  - `openai` (default): a LangChain chain (`ChatPromptTemplate` -> `ChatOpenAI` ->
+    `StrOutputParser`). One shared prompt (`prompts.py`) uses the NPC profile and the
+    language rules. The detective speaks at A1 level: short and simple. The last 20
+    messages are the history. Settings: `OPENAI_MODEL`, `OPENAI_TIMEOUT`,
+    `OPENAI_API_KEY`.
+  - `scripted`: repeats `scripted_replies` (offline).
+
+  An NPC can pin its own responder with `"responder"` in `npcs.json`. Daisy uses
+  `"scripted"`, so she always says "Hey." / "E aí?", with or without a key.
+
+  A new AI NPC is a new entry in `npcs.json`. A new provider is one class and one line
+  in `RESPONDERS`.
+- **Errors:** the backend never saves a line the NPC did not answer. Errors come as
+  `{"detail": {"code", "message"}}` (`ai_not_configured`, `ai_auth`, `ai_config`,
+  `ai_rate_limited` = 429, `ai_timeout`, `ai_unavailable`; the others = 503). The chat
+  shows a short message and puts the line back in the text box.
+- **Interaction cue** (`npc/InteractCue.tsx`): inside `INTERACTION.awareRadius`, a small
+  bubble floats over the NPC. In talk range, it grows and shows `[E] Talk`. It hides
+  during a talk.
+
+### Adding an NPC
+
+1. Make a character (for example in Meshy) and run the character pipeline. Put the
+   result in `frontend/public/assets/models/characters/`. If the clip names are
+   different, add a `RigProfile` in `characters/rig.ts`. Make the portrait with
+   `--portrait`.
+2. Add an entry to `NPCS` in `frontend/src/game/npc/registry.ts` (position, facing,
+   animation, portrait, radius).
+3. Add its profile in `backend/app/data/npcs.json`, with the same `id`.
+
+## Asset credits
+
+See [`frontend/public/assets/CREDITS.md`](frontend/public/assets/CREDITS.md).
+
+- Furniture and props: **KayKit Furniture Bits** and **KayKit Restaurant Bits** by Kay
+  Lousberg (CC0, public domain).
+- Characters: made with Meshy AI and processed by `tools/blender/`. Check your Meshy
+  plan's license before you sell the game.
+- Textures (walls, floor, signs, posters, windows, velvet, palm bark, bottle labels) are
+  painted in code. The palms, sofa, armchairs, coffee table, bottles and glasses are
+  built in code.

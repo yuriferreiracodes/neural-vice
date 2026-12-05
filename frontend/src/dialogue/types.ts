@@ -1,0 +1,51 @@
+/** Shared with the backend (backend/app/schemas.py). */
+export type Speaker = 'player' | 'npc'
+
+export interface ChatMessage {
+  id: number
+  speaker: Speaker
+  text: string
+  created_at: string
+}
+
+export interface NpcSummary {
+  id: string
+  name: string
+  role: string
+}
+
+export interface Conversation {
+  id: string
+  npc: NpcSummary
+  /** Messages already in the conversation (e.g. the NPC's greeting). */
+  messages: ChatMessage[]
+}
+
+export interface Exchange {
+  player: ChatMessage
+  reply: ChatMessage
+}
+
+/**
+ * A failed request. `code` comes from the backend (e.g. ai_not_configured,
+ * ai_rate_limited, ai_timeout) or is network / timeout when it was never reached.
+ */
+export class DialogueError extends Error {
+  constructor(
+    readonly code: string,
+    message: string,
+  ) {
+    super(message)
+    this.name = 'DialogueError'
+  }
+}
+
+/**
+ * Where the NPC's side of a conversation comes from. The HTTP source asks the
+ * backend, which decides who answers (an AI model or scripted lines), so the UI
+ * never needs to change.
+ */
+export interface DialogueSource {
+  start(npcId: string): Promise<Conversation>
+  send(conversationId: string, text: string): Promise<Exchange>
+}
