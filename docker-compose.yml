@@ -46,6 +46,7 @@ services:
       OPENAI_TTS_MODEL: ${OPENAI_TTS_MODEL:-gpt-audio-1.5}
     volumes:
       - ./backend/app:/srv/app
+      - ./backend/tests:/srv/tests
     ports:
       - "${BACKEND_PORT:-8000}:8000"
     depends_on:

@@ -10,14 +10,32 @@ from .i18n import normalize_language
 Speaker = Literal["player", "npc"]
 
 
+class Trait(BaseModel):
+    """One personality trait and how it shows when the NPC talks."""
+
+    name: str = Field(min_length=1)
+    behavior: str = Field(min_length=1)
+
+
+class Personality(BaseModel):
+    """How an AI NPC behaves, independent of their story. Written for the AI (English);
+    the language rules decide what language it is spoken in."""
+
+    traits: list[Trait] = Field(min_length=1)
+    # Extra "how you talk" rules for this NPC only (the shared ones are in prompts.py).
+    speaking_style: list[str] = []
+
+
 class NpcProfile(BaseModel):
     """Authored NPC content (data/npcs.json)."""
 
     id: str = Field(pattern=r"^[a-z0-9_-]{1,64}$")
     name: str
     role: str
-    # Character brief for the AI responder: who they are, how they behave.
+    # Character brief for the AI responder: who they are, their story, what they know.
     persona: str = ""
+    # Traits and speaking style for the AI responder; scripted-only NPCs can leave it out.
+    personality: Personality | None = None
     # What is going on around them when the player walks up (AI responder).
     scene: str = ""
     # CEFR level of the language the AI speaks (A1 = very simple).

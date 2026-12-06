@@ -390,23 +390,33 @@ try {
   s = await state()
   check('Esc leaves the conversation', s.dialogue === 'closed' && s.phase === 'playing', JSON.stringify({ phase: s.phase, dialogue: s.dialogue }))
 
-  // --- NPC: Daisy by the aqua pillar (fixed line, never the AI) ---
+  // --- NPC: Daisy by the aqua pillar (her own personality, same responder as the detective) ---
   await teleport(1.6, 2.4, Math.PI / 2)
   await sleep(700)
   check('Daisy is in talk range by her pillar', (await state()).nearbyNpcId === 'daisy', `nearby=${(await state()).nearbyNpcId}`)
   await page.keyboard.press('e')
   await page.waitForFunction(() => window.__nv.state().dialogue === 'open', null, { timeout: 10_000 })
   await say('What is the capital of Brazil?')
-  await page.waitForFunction(() => window.__nv.state().messages.length === 2 && !window.__nv.state().awaitingReply, null, { timeout: 30_000 })
-  await sleep(800)
-  const daisyLine = (await state()).messages[1]?.text
-  check(
-    'Daisy always answers her fixed line, with her portrait',
-    daisyLine === (ptBR ? 'E aí?' : 'Hey.') &&
-      (await page.getByTestId('dialogue-name').innerText()).includes('Daisy') &&
-      (await line.locator('img').getAttribute('src')).endsWith('daisy.png'),
-    daisyLine,
-  )
+  if (mode === 'ai-unavailable') {
+    await page.getByTestId('dialogue-error').waitFor({ timeout: 10_000 })
+    check('without an AI key Daisy shows the same clear error', /OPENAI_API_KEY/.test((await state()).error ?? ''))
+  } else {
+    await page.waitForFunction(() => window.__nv.state().messages.length === 2 && !window.__nv.state().awaitingReply, null, { timeout: 60_000 })
+    await sleep(800)
+    const daisyLine = (await state()).messages[1]?.text ?? ''
+    const shownAsDaisy =
+      (await page.getByTestId('dialogue-name').innerText()).includes('Daisy') && (await line.locator('img').getAttribute('src')).endsWith('daisy.png')
+    if (mode === 'scripted') {
+      const first = ptBR ? 'Agora não, parceiro. Eu tenho planos, e você não está neles.' : "Not now, pal. I've got plans, and you're not in them."
+      check('Daisy answers her first scripted line, with her portrait', daisyLine === first && shownAsDaisy, daisyLine)
+    } else {
+      check(
+        'AI Daisy answers the question briefly, with her portrait',
+        /bras[ií]lia/i.test(daisyLine) && daisyLine.split(/\s+/).length <= 45 && shownAsDaisy,
+        daisyLine,
+      )
+    }
+  }
   await shot('12-daisy-reply')
   await page.keyboard.press('Escape')
   await sleep(400)
