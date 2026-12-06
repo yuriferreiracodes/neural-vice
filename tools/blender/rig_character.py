@@ -248,10 +248,14 @@ def locomotion_pose(ph, thigh_amp, knee_base, knee_amp, arm_swing, elbow, lean, 
     legs(tl, tr, kl, kr, -(tl + kl) * 0.75, -(tr + kr) * 0.75)
     arms(1.3, arm_swing * c, -arm_swing * c, elbow + 0.25 * elbow * max(0.0, -c), elbow + 0.25 * elbow * max(0.0, c))
     set_loc("Hips", Vector((0, 0, -bob * (0.5 + 0.5 * math.cos(4 * math.pi * ph)))))
-    set_rot("Hips", aa(Z, twist * c))
-    set_rot("Spine", aa(X, lean) @ aa(Z, -twist * 0.8 * c))
-    set_rot("Chest", aa(Z, -twist * 0.6 * c))
-    set_rot("Neck", aa(X, -lean * 0.6) @ aa(Z, twist * 0.7 * c))
+    # Yaw (about Z; the character faces -Y, so a negative angle brings the left side forward).
+    # The pelvis turns with the forward leg, the shoulders turn the other way with the arm
+    # swing (half as much), and the neck cancels the sum so the head keeps looking ahead.
+    pelvis = -twist * c
+    set_rot("Hips", aa(Z, pelvis))
+    set_rot("Spine", aa(X, lean) @ aa(Z, -0.75 * pelvis))  # torso so far: +0.25
+    set_rot("Chest", aa(Z, -0.75 * pelvis))  # shoulders: -0.5 of the pelvis
+    set_rot("Neck", aa(X, -lean * 0.6) @ aa(Z, 0.5 * pelvis))  # head: 0
 
 
 def idle_pose(ph):
@@ -347,8 +351,8 @@ def make_action(name, seconds, pose_fn):
 
 # Speeds the clips are authored for (m/s at timeScale 1), mirrored in rig.ts.
 make_action("idle", 4.0 if IDLE_STYLE == "crossed" else 3.0, crossed_idle_pose if IDLE_STYLE == "crossed" else idle_pose)
-make_action("walk", 1.0, lambda ph: locomotion_pose(ph, 0.42, 0.08, 0.72, 0.38, 0.3, 0.04, 0.025, 0.08))
-make_action("run", 0.66, lambda ph: locomotion_pose(ph, 0.72, 0.25, 1.35, 0.7, 1.35, 0.2, 0.05, 0.14))
+make_action("walk", 1.0, lambda ph: locomotion_pose(ph, 0.42, 0.08, 0.72, 0.38, 0.3, 0.04, 0.025, 0.035))
+make_action("run", 0.66, lambda ph: locomotion_pose(ph, 0.72, 0.25, 1.35, 0.7, 1.35, 0.2, 0.05, 0.1))
 
 # ---- export ---------------------------------------------------------------
 select_only(body, rig, active=rig)
@@ -378,7 +382,9 @@ for act_name, frames in (("walk", (0, 7)), ("run", (0, 5)), ("idle", (0, 30))):
     rig.animation_data.action = bpy.data.actions[act_name]
     for f in frames:
         scene.frame_set(f)
-        render_views(f"{preview}_{act_name}{f}", H, views=(("front", 0), ("side", 90), ("three4", 35)), size=(300, 400))
+        # "back" is what the game camera sees most of the time.
+        views = (("front", 0), ("side", 90), ("three4", 35), ("back", 180))
+        render_views(f"{preview}_{act_name}{f}", H, views=views, size=(300, 400))
 
 
 # ---- portrait for the dialogue UI -------------------------------------------

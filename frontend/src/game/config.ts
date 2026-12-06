@@ -14,11 +14,24 @@ export const PLAYER = {
   halfHeight: 0.55,
   walkSpeed: 1.55,
   runSpeed: 3.9,
-  /** Exponential smoothing rate for velocity changes (1/s). */
-  acceleration: 10,
-  deceleration: 14,
-  /** How fast the model turns to face the movement direction (1/s). */
-  turnRate: 12,
+  /** Exponential smoothing rate for velocity changes (1/s). High = arcade, little inertia. */
+  acceleration: 20,
+  deceleration: 26,
+  /** How fast the model turns to face the input direction (1/s). */
+  turnRate: 18,
+  /** Turns sharper than this (rad) use quickTurnRate: reversing direction snaps around. */
+  quickTurnAngle: 2.3,
+  quickTurnRate: 34,
+  /**
+   * Speed thresholds (m/s) for the locomotion animation, with hysteresis so it
+   * never flickers at a boundary. Walking tops out at walkSpeed, below runEnter.
+   */
+  locomotion: { walkEnter: 0.35, walkExit: 0.2, runEnter: 2.3, runExit: 1.95 },
+  /** Cross-fade between idle/walk/run clips (s). Short = snappy transitions. */
+  animationFade: 0.12,
+  /** Clip playback rate limits, so feet roughly match the ground speed. */
+  walkTimeScale: [0.8, 1.5] as [number, number],
+  runTimeScale: [0.85, 1.4] as [number, number],
   gravity: 20,
   spawn: { x: 0.8, z: 3.7, yaw: Math.PI },
 } as const

@@ -20,7 +20,17 @@ import { BlobShadow } from '../characters/BlobShadow'
 import { NEURAL_RIG } from '../characters/rig'
 
 const CAPSULE_CENTER = PLAYER.halfHeight + PLAYER.radius
-const RUN_THRESHOLD = (PLAYER.walkSpeed + PLAYER.runSpeed) / 2
+/** Walk and run share the step phase (left foot planted in front at t = 0). */
+const PHASE_SYNC = ['walk', 'run'] as const
+
+/** Next locomotion state from the smoothed ground speed, with hysteresis. */
+function nextLocomotion(current: Locomotion, speed: number): Locomotion {
+  const t = PLAYER.locomotion
+  const moving = current === 'idle' ? speed > t.walkEnter : speed > t.walkExit
+  if (!moving) return 'idle'
+  const running = current === 'run' ? speed > t.runExit : speed > t.runEnter
+  return running ? 'run' : 'walk'
+}
 
 /** Shortest signed difference between two angles. */
 function angleDelta(from: number, to: number) {
@@ -39,6 +49,8 @@ export function Player() {
   const visual = useRef<Group>(null)
   const verticalSpeed = useRef(0)
   const smoothedSpeed = useRef(0)
+  /** Normalized input direction (world space) from the last physics step; zero when no key is held. */
+  const inputDir = useRef({ x: 0, z: 0 })
   const { world } = useRapier()
   const [, getKeys] = useKeyboardControls<Controls>()
   const animControls = useMemo<CharacterControls>(() => ({ timeScale: 1 }), [])
@@ -108,6 +120,8 @@ export function Player() {
       dirX /= len
       dirZ /= len
     }
+    inputDir.current.x = dirX
+    inputDir.current.z = dirZ
     const targetSpeed = len > 0 ? (keys?.run ? PLAYER.runSpeed : PLAYER.walkSpeed) : 0
 
     // --- Smoothed horizontal velocity ---
@@ -142,25 +156,30 @@ export function Player() {
     const g = visual.current
     if (!g) return
 
-    // Facing: toward an interaction target, otherwise toward the direction of travel.
+    // Facing: toward an interaction target, otherwise toward the input direction
+    // (arcade style: the body answers the stick at once, not the smoothed velocity).
     const v = playerRuntime.velocity
+    const input = inputDir.current
     let targetFacing: number | null = null
     if (playerRuntime.lookAtTarget) {
       const t = playerRuntime.lookAtTarget
       targetFacing = Math.atan2(t.x - playerRuntime.position.x, t.z - playerRuntime.position.z)
+    } else if (input.x !== 0 || input.z !== 0) {
+      targetFacing = Math.atan2(input.x, input.z)
     } else if (Math.hypot(v.x, v.z) > 0.15) {
       targetFacing = Math.atan2(v.x, v.z)
     }
     if (targetFacing !== null) {
       const d = angleDelta(playerRuntime.facing, targetFacing)
-      playerRuntime.facing += d * (1 - Math.exp(-PLAYER.turnRate * dt))
+      const rate = Math.abs(d) > PLAYER.quickTurnAngle ? PLAYER.quickTurnRate : PLAYER.turnRate
+      playerRuntime.facing += d * (1 - Math.exp(-rate * dt))
     }
     g.rotation.y = playerRuntime.facing
 
     // Locomotion state from the smoothed real speed.
-    smoothedSpeed.current += (playerRuntime.speed - smoothedSpeed.current) * (1 - Math.exp(-12 * dt))
+    smoothedSpeed.current += (playerRuntime.speed - smoothedSpeed.current) * (1 - Math.exp(-16 * dt))
     const s = smoothedSpeed.current
-    const next: Locomotion = s < 0.3 ? 'idle' : s < RUN_THRESHOLD ? 'walk' : 'run'
+    const next = nextLocomotion(playerRuntime.locomotion, s)
     if (next !== playerRuntime.locomotion) {
       playerRuntime.locomotion = next
       setLocomotion(next)
@@ -168,9 +187,9 @@ export function Player() {
     const clipSpeed = NEURAL_RIG.clipSpeed
     animControls.timeScale =
       next === 'walk'
-        ? MathUtils.clamp(s / clipSpeed.walk!, 0.6, 1.5)
+        ? MathUtils.clamp(s / clipSpeed.walk!, ...PLAYER.walkTimeScale)
         : next === 'run'
-          ? MathUtils.clamp(s / clipSpeed.run!, 0.8, 1.4)
+          ? MathUtils.clamp(s / clipSpeed.run!, ...PLAYER.runTimeScale)
           : 1
 
     // Hide the model when the camera is squeezed into it.
@@ -188,7 +207,15 @@ export function Player() {
     >
       <CapsuleCollider ref={collider} args={[PLAYER.halfHeight, PLAYER.radius]} collisionGroups={collisionGroups.player} />
       <group ref={visual} position-y={-CAPSULE_CENTER}>
-        <CharacterModel url={PLAYER.modelUrl} rig={NEURAL_RIG} animation={locomotion} controls={animControls} selfLight={0.12} />
+        <CharacterModel
+          url={PLAYER.modelUrl}
+          rig={NEURAL_RIG}
+          animation={locomotion}
+          controls={animControls}
+          fadeSeconds={PLAYER.animationFade}
+          phaseSync={PHASE_SYNC}
+          selfLight={0.12}
+        />
         <BlobShadow radius={0.42} />
       </group>
     </RigidBody>
