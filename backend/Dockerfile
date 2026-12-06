@@ -11,7 +11,10 @@ COPY app ./app
 EXPOSE 8000
 
 # Development: source is bind-mounted over /srv/app and uvicorn reloads on change.
+# Tests (backend/tests, mounted at /srv/tests): docker compose exec backend pytest tests
 FROM base AS dev
+COPY requirements-dev.txt .
+RUN pip install -r requirements-dev.txt
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "/srv/app"]
 
 # Production-like image (no reload, non-root).

@@ -2,8 +2,8 @@
 
 A 3D game for the browser. It is 1986, in a neon art-deco bar in Port Neon. The look is
 like a late PS2 game, with pink and aqua neon. The camera is behind the player, like in
-GTA. You can talk to a detective. An AI plays him (LangChain + OpenAI). Daisy, by the
-pillar across from him, only ever says one line.
+GTA. You can talk to a detective and to Daisy, a regular across the room. An AI plays
+both (LangChain + OpenAI), each with their own story and personality.
 
 **Stack:** React 19, TypeScript, Three.js, React Three Fiber, Rapier (frontend) ·
 FastAPI + MySQL (backend) · Docker Compose.
@@ -73,6 +73,7 @@ llvmpipe the browser is rendering in software, so low FPS is expected.
   ```bash
   docker compose run --rm --no-deps frontend npm run typecheck
   docker compose run --rm --no-deps frontend npm run build
+  docker compose exec backend pytest tests      # backend unit tests (prompts, NPC content)
   ```
   Both Dockerfiles have a `prod` target (nginx, and uvicorn as non-root).
 - **Reset the database:** `docker compose down -v`. NPCs in `backend/app/data/npcs.json`
@@ -195,14 +196,31 @@ Key decisions:
   backend saves every message in MySQL (`conversations`, `messages`) and asks a
   `Responder` (`NPC_RESPONDER`):
   - `openai` (default): a LangChain chain (`ChatPromptTemplate` -> `ChatOpenAI` ->
-    `StrOutputParser`). One shared prompt (`prompts.py`) uses the NPC profile and the
-    language rules. The detective speaks at A1 level: short and simple. The last 20
-    messages are the history. Settings: `OPENAI_MODEL`, `OPENAI_TIMEOUT`,
+    `StrOutputParser`). One shared prompt (`prompts.py`) holds the rules for every NPC
+    and nothing about any one character. Each NPC fills it from its profile: `persona`
+    (story, what they know), `personality` (see below), `scene` and the language rules.
+    Both NPCs speak at A1 level: short and simple. The last 20 messages are the history. Settings: `OPENAI_MODEL`, `OPENAI_TIMEOUT`,
     `OPENAI_API_KEY`.
   - `scripted`: repeats `scripted_replies` (offline).
 
-  An NPC can pin its own responder with `"responder"` in `npcs.json`. Daisy uses
-  `"scripted"`, so she always says "Hey." / "E aí?", with or without a key.
+  An NPC can pin its own responder with `"responder"` in `npcs.json` (for example
+  `"scripted"` for a background character who should never use the AI).
+
+  **Personality** is data, not code. In `npcs.json`, each NPC has `traits` (a name and
+  how the trait shows in a talk) and `speaking_style` (extra "how you talk" rules for
+  that NPC only):
+
+  ```json
+  "personality": {
+    "traits": [{ "name": "Rebellious", "behavior": "You challenge rules and authority..." }],
+    "speaking_style": ["Quick, sharp and a little sarcastic."]
+  }
+  ```
+
+  It is validated at start (at least one trait) and saved with the profile in MySQL
+  (`npcs.profile`). It is written in English for the AI; the language rules decide the
+  language the NPC speaks. Daisy is determined, ambitious, rebellious, confident,
+  cunning, brave and resilient. The detective is serious, observant and suspicious.
 
   A new AI NPC is a new entry in `npcs.json`. A new provider is one class and one line
   in `RESPONDERS`.
@@ -222,7 +240,8 @@ Key decisions:
    `--portrait`.
 2. Add an entry to `NPCS` in `frontend/src/game/npc/registry.ts` (position, facing,
    animation, portrait, radius).
-3. Add its profile in `backend/app/data/npcs.json`, with the same `id`.
+3. Add its profile in `backend/app/data/npcs.json`, with the same `id`: `persona`,
+   `personality` and `scene` for the AI, and `scripted_replies` for offline mode.
 
 ## Asset credits
 
