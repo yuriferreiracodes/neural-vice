@@ -337,7 +337,8 @@ kbd {
   transform: translate(-50%, 0);
 }
 
-.cue-action kbd {
+.cue-action kbd,
+.debug-panel kbd {
   margin: 0;
   color: #000;
   background: var(--amber);
@@ -345,13 +346,84 @@ kbd {
   font-size: 0.95rem;
 }
 
-.cue-label {
+.cue-label,
+.debug-value {
   font-family: var(--display-font);
   font-size: 0.85rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #fff;
   text-shadow: 1px 1px 0 #000;
+}
+
+/* ---------- debug overlay (top left, same look as the [E] Talk cue) ---------- */
+.debug-panel {
+  position: absolute;
+  top: 1.2rem;
+  left: 1.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.4rem 0.5rem;
+  background: rgba(10, 6, 20, 0.88);
+  border: 2px solid var(--amber);
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.debug-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.debug-panel kbd {
+  min-width: 3.6em;
+  font-size: 0.75rem;
+}
+
+.debug-value {
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.debug-value b {
+  font-size: 1rem;
+}
+
+.lv-good {
+  color: var(--cyan);
+}
+
+.lv-ok {
+  color: var(--amber);
+}
+
+.lv-bad {
+  color: var(--pink);
+}
+
+.debug-graph {
+  /* Size comes from the canvas attributes (one 2 px bar per measured frame). */
+  display: block;
+  background: rgba(255, 255, 255, 0.06);
+  image-rendering: pixelated;
+}
+
+/* Card names are long and the model matters: normal case, wider, cut only as a last resort. */
+.debug-gpu {
+  display: inline-block;
+  max-width: 17rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-transform: none;
+  letter-spacing: normal;
+  vertical-align: bottom;
+}
+
+/* Rendering on the CPU: low FPS is expected, so say so. */
+.debug-gpu.is-software {
+  color: var(--pink);
 }
 
 @keyframes cue-bob {
@@ -666,16 +738,24 @@ kbd {
   box-shadow: 0 0 14px rgba(255, 63, 180, 0.55);
 }
 
-/* ---------- voice chat ---------- */
-.voice-toggle-row {
+/* ---------- title screen switches (voice chat, debug) ---------- */
+.title-toggles {
   margin-top: 1.8rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 0.8rem 1.2rem;
+}
+
+.toggle-row {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.4rem;
 }
 
-.voice-toggle {
+.toggle {
   display: inline-flex;
   align-items: center;
   gap: 0.7rem;
@@ -695,35 +775,35 @@ kbd {
     box-shadow 0.2s;
 }
 
-.voice-toggle:hover:not(:disabled),
-.voice-toggle:focus-visible {
+.toggle:hover:not(:disabled),
+.toggle:focus-visible {
   border-color: var(--cyan);
   outline: none;
 }
 
-.voice-toggle.is-on {
+.toggle.is-on {
   border-color: var(--pink);
   box-shadow:
     0 0 0 2px #000,
     0 0 18px rgba(255, 63, 180, 0.55);
 }
 
-.voice-toggle:disabled {
+.toggle:disabled {
   opacity: 0.45;
   cursor: default;
 }
 
-.voice-toggle-icon {
+.toggle-icon {
   display: inline-flex;
   font-size: 1.2rem;
   color: var(--cyan);
 }
 
-.voice-toggle.is-on .voice-toggle-icon {
+.toggle.is-on .toggle-icon {
   color: var(--pink);
 }
 
-.voice-toggle-track {
+.toggle-track {
   position: relative;
   width: 2.6rem;
   height: 1.3rem;
@@ -733,7 +813,7 @@ kbd {
   transition: background 0.2s;
 }
 
-.voice-toggle-thumb {
+.toggle-thumb {
   position: absolute;
   top: 1px;
   left: 2px;
@@ -744,22 +824,22 @@ kbd {
   transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-.voice-toggle.is-on .voice-toggle-track {
+.toggle.is-on .toggle-track {
   background: var(--pink);
 }
 
-.voice-toggle.is-on .voice-toggle-thumb {
+.toggle.is-on .toggle-thumb {
   transform: translateX(1.3rem);
 }
 
-.voice-toggle-state {
+.toggle-state {
   min-width: 5.5em;
   text-align: left;
   font-size: 0.8rem;
   color: var(--amber);
 }
 
-.voice-toggle-note {
+.toggle-note {
   font-size: 0.8rem;
   opacity: 0.7;
 }

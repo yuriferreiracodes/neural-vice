@@ -36,6 +36,11 @@ and a conversation uses the language it starts with. `GAME_LANGUAGE` in `.env` (
 `frontend/src/i18n.ts` (menus), `backend/app/data/npcs.json` (`translations`),
 `backend/app/i18n.py` (AI rules).
 
+**Debug mode:** switch it on in the title screen (next to voice chat) to show FPS, frame
+time, a frame graph, CPU time per frame, draw calls and triangles, the render resolution and
+the graphics card, top left. The browser remembers it. If the card says SwiftShader or
+llvmpipe the browser is rendering in software, so low FPS is expected.
+
 | Service    | URL                              | Notes                              |
 |------------|----------------------------------|------------------------------------|
 | `frontend` | http://localhost:5173            | Vite, hot reload, proxy for `/api` |

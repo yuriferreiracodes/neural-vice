@@ -117,7 +117,11 @@ export const collisionGroups = {
 
 /** useFrame priorities. Anything > 0 runs after animation mixers and physics. */
 export const FRAME = {
+  /** Before everything else in the frame (the perf probe starts its clock here). */
+  first: -1000,
   afterAnimation: 1,
   camera: 2,
   render: 3,
+  /** After the frame has been drawn (the perf probe reads its counters here). */
+  afterRender: 4,
 } as const

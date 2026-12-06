@@ -116,6 +116,18 @@ try {
       (await page.evaluate(() => JSON.parse(localStorage.getItem('neural-vice-settings') ?? '{}').state?.voiceChat)) === true &&
       (await state()).phase === 'title',
   )
+  // Debug mode: a performance panel (FPS, CPU, draw calls...) that switches off again.
+  {
+    const debug = page.getByTestId('debug-toggle')
+    await debug.click()
+    // A timeout is one failed check, not an exception that would end the whole run.
+    const liveFps = await page
+      .waitForFunction(() => Number(document.querySelector('[data-testid="debug-fps"]')?.textContent) > 0, null, { timeout: 15_000 })
+      .then(() => true, () => false)
+    check('debug mode shows the panel with a live FPS reading', liveFps && (await state()).phase === 'title')
+    await debug.click()
+    check('debug mode switches off again', (await page.getByTestId('debug-panel').count()) === 0)
+  }
   // The language can be changed in the game (no restart); the rest of the run uses the default again.
   {
     const htmlLang = () => page.evaluate(() => document.documentElement.lang)

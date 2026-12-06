@@ -11,6 +11,7 @@ import { NPCS } from './npc/registry'
 import { InteractionSystem } from './npc/InteractionSystem'
 import { PostProcessing } from './rendering/PostProcessing'
 import { TexturePatcher } from './rendering/TexturePatcher'
+import { PerfProbe } from './rendering/PerfProbe'
 import { pointerLock } from './input/pointerLock'
 import { onPointerLockChange } from './session'
 import { installDebugHooks } from './debug'
@@ -63,6 +64,7 @@ export function Game() {
         </Physics>
       </Suspense>
       <TexturePatcher />
+      <PerfProbe />
       <PostProcessing />
     </Canvas>
   )
