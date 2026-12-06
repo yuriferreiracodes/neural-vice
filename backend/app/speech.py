@@ -41,7 +41,7 @@ class OpenAISpeech:
 
     def synthesize(self, npc: NpcProfile, text: str) -> bytes:
         model = settings.openai_tts_model
-        delivery = " ".join(filter(None, [npc.voice_instructions, LANGUAGE_DELIVERY.get(settings.game_language)]))
+        delivery = " ".join(filter(None, [npc.voice_instructions, LANGUAGE_DELIVERY.get(npc.language)]))
         try:
             if model.startswith("gpt-audio"):
                 for _ in range(VOICE_ACTOR_ATTEMPTS):

@@ -4,7 +4,6 @@ One shared template defines how every AI NPC behaves in the game (voice, length,
 staying in character); each NPC fills it with its own profile from data/npcs.json.
 """
 
-from .config import settings
 from .i18n import LANGUAGE_RULES
 from .schemas import NpcProfile
 
@@ -36,7 +35,7 @@ STAY IN CHARACTER
 
 
 def build_system_prompt(npc: NpcProfile, language: str | None = None) -> str:
-    rules = LANGUAGE_RULES[language or settings.game_language].format(level=npc.language_level)
+    rules = LANGUAGE_RULES[language or npc.language].format(level=npc.language_level)
     return SYSTEM_TEMPLATE.format(
         name=npc.name,
         role=npc.role,

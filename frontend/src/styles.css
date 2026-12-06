@@ -624,6 +624,47 @@ kbd {
   }
 }
 
+/* ---------- language picker ---------- */
+.language-picker {
+  margin-top: 1.8rem;
+  display: inline-flex;
+  box-shadow: 0 0 0 2px #000;
+}
+
+.language-option {
+  padding: 0.45rem 1.1rem;
+  font: inherit;
+  font-family: var(--display-font);
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--panel);
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.language-option + .language-option {
+  margin-left: -2px;
+}
+
+.language-option:hover,
+.language-option:focus-visible {
+  border-color: var(--cyan);
+  outline: none;
+  position: relative;
+}
+
+.language-option.is-on {
+  border-color: var(--pink);
+  color: var(--amber);
+  position: relative;
+  box-shadow: 0 0 14px rgba(255, 63, 180, 0.55);
+}
+
 /* ---------- voice chat ---------- */
 .voice-toggle-row {
   margin-top: 1.8rem;

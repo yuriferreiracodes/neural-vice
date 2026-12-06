@@ -3,7 +3,7 @@
  * (Web Speech API; Chrome and Edge). Free, no key and no backend involved; it
  * only turns speech into text, which then goes through the normal chat flow.
  */
-import { LANGUAGE } from '../i18n'
+import { getLanguage } from '../i18n'
 
 // Not in TypeScript's DOM lib yet: the small part of the API used here.
 interface RecognitionResult {
@@ -60,7 +60,7 @@ export function listen(cb: ListenCallbacks): () => void {
     return () => {}
   }
   const rec = new Ctor()
-  rec.lang = LANGUAGE === 'pt-BR' ? 'pt-BR' : 'en-US'
+  rec.lang = getLanguage() === 'pt-BR' ? 'pt-BR' : 'en-US'
   rec.interimResults = true
   rec.continuous = true
   rec.maxAlternatives = 1

@@ -62,6 +62,11 @@ MIGRATIONS: list[tuple[int, list[str]]] = [
             """,
         ],
     ),
+    (
+        # The language is chosen per conversation (in the game), not per server start.
+        3,
+        ["ALTER TABLE conversations ADD COLUMN language VARCHAR(8) NOT NULL DEFAULT 'en' AFTER npc_id"],
+    ),
 ]
 
 

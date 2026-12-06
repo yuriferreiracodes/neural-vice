@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useGameStore } from '../state/gameStore'
-import { t } from '../i18n'
+import { useT } from '../i18n'
 
 function useGameClock(startMinutes = 23 * 60 + 41, realSecondsPerMinute = 2) {
   const [minutes, setMinutes] = useState(startMinutes)
@@ -14,6 +14,7 @@ function useGameClock(startMinutes = 23 * 60 + 41, realSecondsPerMinute = 2) {
 }
 
 export function Hud() {
+  const t = useT()
   const phase = useGameStore((s) => s.phase)
   const locked = useGameStore((s) => s.pointerLocked)
   const clock = useGameClock()

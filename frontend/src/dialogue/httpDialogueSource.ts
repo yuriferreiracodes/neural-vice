@@ -1,3 +1,4 @@
+import type { Language } from '../i18n'
 import { DialogueError, type Conversation, type DialogueSource, type Exchange } from './types'
 
 /** A little over the backend's own OpenAI timeout, so the server reports first. */
@@ -30,8 +31,11 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
 export class HttpDialogueSource implements DialogueSource {
   constructor(private readonly baseUrl = '/api') {}
 
-  start(npcId: string) {
-    return request<Conversation>(`${this.baseUrl}/npcs/${encodeURIComponent(npcId)}/conversations`, { method: 'POST' })
+  start(npcId: string, language: Language) {
+    return request<Conversation>(`${this.baseUrl}/npcs/${encodeURIComponent(npcId)}/conversations`, {
+      method: 'POST',
+      body: JSON.stringify({ language }),
+    })
   }
 
   send(conversationId: string, text: string) {

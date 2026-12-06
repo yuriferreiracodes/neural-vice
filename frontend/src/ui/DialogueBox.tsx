@@ -4,7 +4,7 @@ import type { ChatMessage, Speaker } from '../dialogue/types'
 import { endDialogue } from '../game/session'
 import { INTERACTION, PLAYER } from '../game/config'
 import { NPCS, npcById } from '../game/npc/registry'
-import { t } from '../i18n'
+import { useT } from '../i18n'
 import { useSettingsStore } from '../state/settingsStore'
 import { listen, speechRecognitionSupported, type ListenError } from '../voice/speechRecognition'
 import { playNpcLine, stopNpcVoice } from '../voice/npcVoice'
@@ -45,6 +45,7 @@ function Portrait({ src, speaker, name }: { src: string; speaker: Speaker; name:
 }
 
 export function DialogueBox() {
+  const t = useT()
   const d = useDialogueStore()
   const def = d.npcId ? npcById(d.npcId) : undefined
   const npcName = d.npc?.name ?? d.fallbackName

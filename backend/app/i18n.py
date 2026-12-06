@@ -1,8 +1,9 @@
-"""Language of NPC dialogue, from GAME_LANGUAGE (en | pt-BR).
+"""Language of NPC dialogue (en | pt-BR).
 
-The same variable sets the interface language in the frontend. Adding a language:
-add its rules below, translations in data/npcs.json, and the frontend dictionary
-(frontend/src/i18n.ts).
+GAME_LANGUAGE is the default; the player can pick another one in the game and the
+frontend sends it when a conversation starts (it stays fixed for that conversation).
+Adding a language: add its rules below, translations in data/npcs.json, and the
+frontend dictionary (frontend/src/i18n.ts).
 """
 
 LANGUAGES = ("en", "pt-BR")
@@ -14,7 +15,7 @@ def normalize_language(raw: str) -> str:
         return "pt-BR"
     if value in ("en", "en-us", "en-gb", ""):
         return "en"
-    raise ValueError(f"Unsupported GAME_LANGUAGE '{raw}' (use one of: {', '.join(LANGUAGES)})")
+    raise ValueError(f"Unsupported language '{raw}' (use one of: {', '.join(LANGUAGES)})")
 
 
 # How the AI must speak, per language. {level} is the NPC's CEFR level.
@@ -29,3 +30,8 @@ LANGUAGE_RULES = {
         "- Use \"você\" with the player. Natural Brazilian wording, never European Portuguese."
     ),
 }
+
+
+def resolve_language(raw: str | None, default: str) -> str:
+    """The language a request asks for (None: the server default). Raises ValueError if unsupported."""
+    return default if raw is None else normalize_language(raw)
