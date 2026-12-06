@@ -1,15 +1,22 @@
 /**
- * Interface text in the game's language. One environment variable,
- * GAME_LANGUAGE (en | pt-BR), sets both this and the NPCs' language on the
- * backend; docker-compose passes it to Vite as VITE_GAME_LANGUAGE.
+ * Interface text in the player's language. The player picks it in the game
+ * (remembered by the browser); until then GAME_LANGUAGE (en | pt-BR, passed to
+ * Vite as VITE_GAME_LANGUAGE) is the default. The NPCs follow: the language is
+ * sent to the backend when a conversation starts.
  *
- * Adding a language: add it to LANGUAGES, write its dictionary (TypeScript
- * makes sure no string is missing), and add the backend side in
- * backend/app/i18n.py.
+ * Components use `useT()` so they re-render on a change; other code `getT()`.
+ *
+ * Adding a language: add it to LANGUAGES and LANGUAGE_NAMES, write its
+ * dictionary (TypeScript makes sure no string is missing), and add the backend
+ * side in backend/app/i18n.py.
  */
+import { useSettingsStore } from './state/settingsStore'
 
 export const LANGUAGES = ['en', 'pt-BR'] as const
 export type Language = (typeof LANGUAGES)[number]
+
+/** Each language written in itself, for the language picker. */
+export const LANGUAGE_NAMES: Record<Language, string> = { en: 'English', 'pt-BR': 'Português' }
 
 function pickLanguage(raw: string | undefined): Language {
   const value = (raw ?? '').trim().toLowerCase()
@@ -17,12 +24,14 @@ function pickLanguage(raw: string | undefined): Language {
   return 'en'
 }
 
-export const LANGUAGE: Language = pickLanguage(import.meta.env.VITE_GAME_LANGUAGE)
+/** The language used until the player picks one. */
+export const DEFAULT_LANGUAGE: Language = pickLanguage(import.meta.env.VITE_GAME_LANGUAGE)
 
 const en = {
   title: {
     loading: (pct: number) => `Loading ${pct}%`,
     enter: 'Click to enter',
+    language: 'Language',
     voiceChat: 'Voice chat',
     on: 'On',
     off: 'Off',
@@ -81,6 +90,7 @@ const ptBR: Strings = {
   title: {
     loading: (pct) => `Carregando ${pct}%`,
     enter: 'Clique para entrar',
+    language: 'Idioma',
     voiceChat: 'Chat por voz',
     on: 'Ligado',
     off: 'Desligado',
@@ -135,7 +145,15 @@ const ptBR: Strings = {
 
 const DICTIONARIES: Record<Language, Strings> = { en, 'pt-BR': ptBR }
 
-/** The interface strings for the configured language. */
-export const t: Strings = DICTIONARIES[LANGUAGE]
+const current = (s: { language: Language | null }): Language => s.language ?? DEFAULT_LANGUAGE
 
-document.documentElement.lang = LANGUAGE
+export const getLanguage = () => current(useSettingsStore.getState())
+export const useLanguage = () => useSettingsStore(current)
+export const getT = () => DICTIONARIES[getLanguage()]
+export const useT = () => DICTIONARIES[useLanguage()]
+
+const syncHtmlLang = () => {
+  document.documentElement.lang = getLanguage()
+}
+syncHtmlLang()
+useSettingsStore.subscribe(syncHtmlLang)

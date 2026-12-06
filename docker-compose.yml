@@ -67,7 +67,7 @@ services:
       # Vite proxies /api/* to this URL, so the browser only talks to the frontend origin.
       BACKEND_URL: http://backend:8000
       VITE_USE_POLLING: ${VITE_USE_POLLING:-false}
-      # Same variable as the backend's, so interface and NPCs always match.
+      # Same default as the backend's, so interface and NPCs match until the player picks a language.
       VITE_GAME_LANGUAGE: ${GAME_LANGUAGE:-en}
     volumes:
       - ./frontend:/app

@@ -18,7 +18,8 @@ CMD ["npm", "run", "dev"]
 
 # Production build: static files served by nginx, /api proxied to the backend.
 FROM deps AS build
-# Baked into the static bundle: docker build --build-arg VITE_GAME_LANGUAGE=pt-BR ...
+# Default language, baked into the static bundle (players can still switch in the game):
+# docker build --build-arg VITE_GAME_LANGUAGE=pt-BR ...
 ARG VITE_GAME_LANGUAGE=en
 ENV VITE_GAME_LANGUAGE=$VITE_GAME_LANGUAGE
 COPY . .

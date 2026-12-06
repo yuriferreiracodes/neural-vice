@@ -5,7 +5,7 @@ import { INTERACTION } from '../config'
 import { playerRuntime } from '../runtime'
 import { useGameStore } from '../../state/gameStore'
 import type { NpcDefinition } from './registry'
-import { t } from '../../i18n'
+import { useT } from '../../i18n'
 
 type CueState = 'hidden' | 'aware' | 'ready'
 
@@ -18,6 +18,7 @@ type CueState = 'hidden' | 'aware' | 'ready'
  * State changes are written straight to the DOM, so walking around never re-renders React.
  */
 export function InteractCue({ npc }: { npc: NpcDefinition }) {
+  const t = useT()
   const el = useRef<HTMLDivElement>(null)
   const current = useRef<CueState>('hidden')
 

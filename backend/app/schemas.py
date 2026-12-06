@@ -5,6 +5,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
+from .i18n import normalize_language
+
 Speaker = Literal["player", "npc"]
 
 
@@ -29,6 +31,8 @@ class NpcProfile(BaseModel):
     scripted_replies: list[str] = Field(min_length=1)
     # Who answers for this NPC ("openai", "scripted"); null follows NPC_RESPONDER.
     responder: str | None = None
+    # Language this profile is spoken in; set by NpcSource.localized(), not authored.
+    language: str = "en"
 
 
 class NpcTranslation(BaseModel):
@@ -49,6 +53,7 @@ class NpcSource(NpcProfile):
         tr = self.translations.get(language)
         if tr:
             data.update({k: v for k, v in tr.model_dump().items() if v is not None})
+        data["language"] = language
         return NpcProfile.model_validate(data)
 
 
@@ -63,6 +68,16 @@ class Message(BaseModel):
     speaker: Speaker
     text: str
     created_at: datetime
+
+
+class StartConversationIn(BaseModel):
+    # en | pt-BR; omitted means the server's GAME_LANGUAGE. Fixed for the whole conversation.
+    language: str | None = None
+
+    @field_validator("language")
+    @classmethod
+    def supported(cls, value: str | None) -> str | None:
+        return value if value is None else normalize_language(value)
 
 
 class ConversationOut(BaseModel):

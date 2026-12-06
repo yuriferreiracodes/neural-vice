@@ -1,3 +1,5 @@
+import type { Language } from '../i18n'
+
 /** Shared with the backend (backend/app/schemas.py). */
 export type Speaker = 'player' | 'npc'
 
@@ -46,6 +48,7 @@ export class DialogueError extends Error {
  * never needs to change.
  */
 export interface DialogueSource {
-  start(npcId: string): Promise<Conversation>
+  /** The language is fixed for the whole conversation: the NPC speaks it from the first line. */
+  start(npcId: string, language: Language): Promise<Conversation>
   send(conversationId: string, text: string): Promise<Exchange>
 }

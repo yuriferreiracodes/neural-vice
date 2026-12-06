@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { HttpDialogueSource } from './httpDialogueSource'
-import { t } from '../i18n'
+import { getLanguage, getT } from '../i18n'
 import { npcById } from '../game/npc/registry'
 import { DialogueError, type ChatMessage, type DialogueSource, type NpcSummary } from './types'
 
@@ -39,7 +39,7 @@ interface DialogueState {
 function describeError(err: unknown, npcName: string): string {
   const code = err instanceof DialogueError ? err.code : 'unknown'
   if (import.meta.env.DEV) console.warn(`[dialogue] ${code}:`, err instanceof Error ? err.message : err)
-  const errors = t.dialogue.errors
+  const errors = getT().dialogue.errors
   const key = code === 'ai_timeout' ? 'timeout' : code in errors ? (code as keyof typeof errors) : 'unknown'
   return errors[key](npcName)
 }
@@ -71,7 +71,7 @@ export const useDialogueStore = create<DialogueState>((set, get) => ({
   async open(npcId, displayName) {
     set({ status: 'connecting', npcId, fallbackName: displayName, npc: null, conversationId: null, messages: [], awaitingReply: false, error: null, undelivered: null, typing: false })
     try {
-      const conversation = await source.start(npcId)
+      const conversation = await source.start(npcId, getLanguage())
       if (get().npcId !== npcId || get().status !== 'connecting') return // closed meanwhile
       set({ status: 'open', npc: conversation.npc, conversationId: conversation.id, messages: conversation.messages })
     } catch (err) {

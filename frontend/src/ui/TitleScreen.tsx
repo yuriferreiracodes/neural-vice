@@ -1,10 +1,11 @@
 import { useProgress } from '@react-three/drei'
 import { startOrResume } from '../game/session'
-import { t } from '../i18n'
+import { LANGUAGES, LANGUAGE_NAMES, useLanguage, useT } from '../i18n'
 import { useSettingsStore } from '../state/settingsStore'
 import { speechRecognitionSupported } from '../voice/speechRecognition'
 
 export function TitleScreen() {
+  const t = useT()
   const { progress, active } = useProgress()
   const ready = !active && progress >= 100
   return (
@@ -27,13 +28,40 @@ export function TitleScreen() {
         </div>
       )}
       <ControlsList />
+      <LanguagePicker />
       <VoiceChatToggle />
+    </div>
+  )
+}
+
+/** Language of the menus and the NPCs; applies at once, a conversation keeps the one it started with. */
+export function LanguagePicker() {
+  const t = useT()
+  const language = useLanguage()
+  const setLanguage = useSettingsStore((s) => s.setLanguage)
+  return (
+    <div className="language-picker" role="radiogroup" aria-label={t.title.language} onClick={(e) => e.stopPropagation()}>
+      {LANGUAGES.map((code) => (
+        <button
+          key={code}
+          type="button"
+          role="radio"
+          aria-checked={language === code}
+          className="language-option"
+          data-testid={`language-${code}`}
+          lang={code}
+          onClick={() => setLanguage(code)}
+        >
+          {LANGUAGE_NAMES[code]}
+        </button>
+      ))}
     </div>
   )
 }
 
 /** On/off switch for voice chat; the choice is remembered by the browser. */
 function VoiceChatToggle() {
+  const t = useT()
   const supported = speechRecognitionSupported()
   const on = useSettingsStore((s) => s.voiceChat) && supported
   const setVoiceChat = useSettingsStore((s) => s.setVoiceChat)
@@ -72,6 +100,7 @@ export function MicIcon() {
 }
 
 export function ControlsList() {
+  const t = useT()
   return (
     <ul className="controls-list">
       <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> {t.controls.move}</li>

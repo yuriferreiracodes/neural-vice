@@ -76,6 +76,12 @@ page.on('console', (m) => {
   if (m.type() === 'error') errors.push(`console: ${m.text()}`)
 })
 
+// The language the game asks the backend for when a conversation starts.
+const conversationRequests = []
+page.on('request', (r) => {
+  if (r.method() === 'POST' && /\/conversations$/.test(r.url())) conversationRequests.push(r.postData())
+})
+
 const nv = (expr) => page.evaluate(`window.__nv.${expr}`)
 const player = () => nv('player()')
 const camera = () => nv('camera()')
@@ -110,6 +116,21 @@ try {
       (await page.evaluate(() => JSON.parse(localStorage.getItem('neural-vice-settings') ?? '{}').state?.voiceChat)) === true &&
       (await state()).phase === 'title',
   )
+  // The language can be changed in the game (no restart); the rest of the run uses the default again.
+  {
+    const htmlLang = () => page.evaluate(() => document.documentElement.lang)
+    const before = await htmlLang()
+    const other = before === 'pt-BR' ? 'en' : 'pt-BR'
+    await page.getByTestId(`language-${other}`).click()
+    check(
+      'language picker switches the interface at once and remembers it',
+      (await htmlLang()) === other &&
+        (await page.getByTestId(`language-${other}`).getAttribute('aria-checked')) === 'true' &&
+        (await page.evaluate(() => JSON.parse(localStorage.getItem('neural-vice-settings') ?? '{}').state?.language)) === other &&
+        (await state()).phase === 'title',
+    )
+    await page.getByTestId(`language-${before}`).click()
+  }
   await shot('01-title')
 
   await page.mouse.click(640, 360)
@@ -261,6 +282,11 @@ try {
   const mode = health.responder === 'scripted' ? 'scripted' : health.responder_ready === 'yes' ? 'ai' : 'ai-unavailable'
   const ptBR = health.language === 'pt-BR'
   console.log(`INFO  NPC responder: ${health.responder} (${mode}), language ${health.language}`)
+  check(
+    'the conversation starts in the language the player picked',
+    conversationRequests.at(-1) === JSON.stringify({ language: health.language }),
+    conversationRequests.at(-1),
+  )
   check(
     'interface follows GAME_LANGUAGE',
     (ptBR ? /^(Fale com|Segure E)/ : /^(Talk to|Hold E)/).test(await page.getByTestId('dialogue-input').getAttribute('placeholder')) &&

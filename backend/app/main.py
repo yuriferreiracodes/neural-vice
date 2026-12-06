@@ -16,7 +16,7 @@ from . import repository
 from .config import settings
 from .db import connection, migrate, wait_for_db
 from .responders import ResponderError, UnavailableResponder, get_responder, responder_for
-from .schemas import ConversationOut, ExchangeOut, NpcSummary, PlayerMessageIn
+from .schemas import ConversationOut, ExchangeOut, NpcSummary, PlayerMessageIn, StartConversationIn
 from .seed import seed_npcs
 from .speech import get_speech
 
@@ -77,23 +77,24 @@ def health() -> dict[str, str]:
 
 @app.get("/api/npcs", response_model=list[NpcSummary])
 def list_npcs() -> list[dict]:
-    return repository.list_npcs()
+    return repository.list_npcs(settings.game_language)
 
 
 @app.get("/api/npcs/{npc_id}", response_model=NpcSummary)
 def get_npc(npc_id: str):
-    npc = repository.get_npc(npc_id)
+    npc = repository.get_npc(npc_id, settings.game_language)
     if npc is None:
         raise HTTPException(status_code=404, detail=f"Unknown NPC '{npc_id}'")
     return npc
 
 
 @app.post("/api/npcs/{npc_id}/conversations", response_model=ConversationOut, status_code=201)
-def start_conversation(npc_id: str):
-    npc = repository.get_npc(npc_id)
+def start_conversation(npc_id: str, body: StartConversationIn = StartConversationIn()):
+    language = body.language or settings.game_language
+    npc = repository.get_npc(npc_id, language)
     if npc is None:
         raise HTTPException(status_code=404, detail=f"Unknown NPC '{npc_id}'")
-    conversation_id = repository.create_conversation(npc.id)
+    conversation_id = repository.create_conversation(npc.id, language)
     messages = [repository.add_message(conversation_id, "npc", npc.greeting)] if npc.greeting else []
     return {"id": conversation_id, "npc": npc, "messages": messages}
 

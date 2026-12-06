@@ -29,9 +29,12 @@ an OpenAI voice. `OPENAI_TTS_MODEL` sets the model (default `gpt-audio-1.5`;
 `gpt-4o-mini-tts` sounds flatter and will stop on 2027-01-06). Each NPC has `voice` and
 `voice_instructions` in `npcs.json`.
 
-**Language:** set `GAME_LANGUAGE` in `.env` (`en` or `pt-BR`). It changes the menus and
-the NPCs together. Then run `docker compose up -d`. Texts: `frontend/src/i18n.ts`
-(menus), `backend/app/data/npcs.json` (`translations`), `backend/app/i18n.py` (AI rules).
+**Language:** pick **English** or **Português** on the title screen (or the pause screen). It
+changes the menus and the NPCs together, at once, with no restart; the browser remembers it,
+and a conversation uses the language it starts with. `GAME_LANGUAGE` in `.env` (`en` or
+`pt-BR`) is only the default for players who have not picked one. Texts:
+`frontend/src/i18n.ts` (menus), `backend/app/data/npcs.json` (`translations`),
+`backend/app/i18n.py` (AI rules).
 
 | Service    | URL                              | Notes                              |
 |------------|----------------------------------|------------------------------------|
