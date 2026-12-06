@@ -120,9 +120,11 @@ try {
   {
     const debug = page.getByTestId('debug-toggle')
     await debug.click()
-    await page.getByTestId('debug-panel').waitFor({ timeout: 5000 })
-    await page.waitForFunction(() => Number(document.querySelector('[data-testid="debug-fps"]')?.textContent) > 0, null, { timeout: 15_000 })
-    check('debug mode shows the panel with a live FPS reading', (await state()).phase === 'title')
+    // A timeout is one failed check, not an exception that would end the whole run.
+    const liveFps = await page
+      .waitForFunction(() => Number(document.querySelector('[data-testid="debug-fps"]')?.textContent) > 0, null, { timeout: 15_000 })
+      .then(() => true, () => false)
+    check('debug mode shows the panel with a live FPS reading', liveFps && (await state()).phase === 'title')
     await debug.click()
     check('debug mode switches off again', (await page.getByTestId('debug-panel').count()) === 0)
   }

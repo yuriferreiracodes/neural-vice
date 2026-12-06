@@ -14,6 +14,7 @@ import {
   type Texture,
 } from 'three'
 import { FRAME, LOOK } from '../config'
+import { perfStats } from '../perf'
 
 const vertexShader = /* glsl */ `
 varying vec2 vUv;
@@ -104,7 +105,7 @@ function pass(fragmentShader: string, uniforms: Record<string, { value: unknown 
 }
 
 /** ?res=480 overrides the internal resolution (the e2e test uses it: software WebGL is slow). */
-export const TARGET_HEIGHT = Number(new URLSearchParams(window.location.search).get('res')) || LOOK.targetHeight
+const TARGET_HEIGHT = Number(new URLSearchParams(window.location.search).get('res')) || LOOK.targetHeight
 
 /**
  * Renders the scene into a low-resolution target (LOOK.targetHeight lines), adds bloom and
@@ -146,6 +147,7 @@ export function PostProcessing() {
     const h = Math.min(TARGET_HEIGHT, size.height)
     const w = Math.round((h * size.width) / size.height)
     pipeline.sceneTarget.setSize(w, h)
+    perfStats.internalHeight = h // shown by the debug overlay
     const bw = Math.max(1, Math.round(w / 2))
     const bh = Math.max(1, Math.round(h / 2))
     pipeline.bloomA.setSize(bw, bh)

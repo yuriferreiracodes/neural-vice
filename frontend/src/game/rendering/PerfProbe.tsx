@@ -3,10 +3,6 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useSettingsStore } from '../../state/settingsStore'
 import { FRAME } from '../config'
 import { perfStats, pushFrame, resetPerf } from '../perf'
-import { TARGET_HEIGHT } from './PostProcessing'
-
-/** Runs before every other useFrame (they use priorities from 0 up). */
-const FIRST = -1000
 
 /** The graphics card as the browser reports it (it says SwiftShader or llvmpipe when rendering in software). */
 function gpuName(ctx: WebGLRenderingContext | WebGL2RenderingContext): string {
@@ -26,13 +22,21 @@ function Sampler() {
   const gl = useThree((s) => s.gl)
   const lastStart = useRef(0)
   const gap = useRef(0)
+  /** The first frame, and the first one after the tab was hidden, have no real gap to measure. */
+  const skipNext = useRef(true)
 
   useEffect(() => {
     // The post-processing renders several times per frame and three clears gl.info on every
     // render, so reset it once per frame (below) to count the whole frame.
     gl.info.autoReset = false
     perfStats.gpu = gpuName(gl.getContext())
+    // Only a hidden tab is skipped: a long frame while visible is a real stall and must show.
+    const onVisibility = () => {
+      skipNext.current = true
+    }
+    document.addEventListener('visibilitychange', onVisibility)
     return () => {
+      document.removeEventListener('visibilitychange', onVisibility)
       gl.info.autoReset = true
       resetPerf()
     }
@@ -40,20 +44,19 @@ function Sampler() {
 
   useFrame(() => {
     const now = performance.now()
-    gap.current = lastStart.current ? now - lastStart.current : 0
+    gap.current = skipNext.current ? 0 : now - lastStart.current
+    skipNext.current = false
     lastStart.current = now
     gl.info.reset()
-  }, FIRST)
+  }, FRAME.first)
 
-  useFrame((state) => {
-    // A gap of a second or more is a hidden tab, not a frame.
-    if (gap.current > 0 && gap.current < 1000) pushFrame(gap.current, performance.now() - lastStart.current)
+  useFrame(() => {
+    if (gap.current > 0) pushFrame(gap.current, performance.now() - lastStart.current)
     perfStats.calls = gl.info.render.calls
     perfStats.triangles = gl.info.render.triangles
-    perfStats.internalHeight = Math.min(TARGET_HEIGHT, state.size.height)
     perfStats.width = gl.domElement.width
     perfStats.height = gl.domElement.height
-  }, FRAME.render + 1)
+  }, FRAME.afterRender)
 
   return null
 }

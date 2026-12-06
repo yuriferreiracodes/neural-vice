@@ -404,9 +404,8 @@ kbd {
 }
 
 .debug-graph {
+  /* Size comes from the canvas attributes (one 2 px bar per measured frame). */
   display: block;
-  width: 240px;
-  height: 30px;
   background: rgba(255, 255, 255, 0.06);
   image-rendering: pixelated;
 }
