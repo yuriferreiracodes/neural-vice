@@ -15,7 +15,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from . import repository
 from .config import settings
 from .db import connection, migrate, wait_for_db
-from .i18n import resolve_language
 from .responders import ResponderError, UnavailableResponder, get_responder, responder_for
 from .schemas import ConversationOut, ExchangeOut, NpcSummary, PlayerMessageIn, StartConversationIn
 from .seed import seed_npcs
@@ -62,14 +61,6 @@ app.add_middleware(
 )
 
 
-def request_language(raw: str | None) -> str:
-    """The language the client asked for (en | pt-BR); without one, the GAME_LANGUAGE default."""
-    try:
-        return resolve_language(raw, settings.game_language)
-    except ValueError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
-
-
 @app.get("/api/health")
 def health() -> dict[str, str]:
     with connection() as conn:
@@ -77,7 +68,7 @@ def health() -> dict[str, str]:
     return {
         "status": "ok",
         "database": "ok",
-        "language": settings.game_language,  # the default; clients may ask for another one
+        "language": settings.game_language,
         "responder": settings.npc_responder,
         "responder_ready": "no" if isinstance(responder, UnavailableResponder) else "yes",
         "voice_ready": "yes" if settings.openai_api_key else "no",
@@ -85,21 +76,21 @@ def health() -> dict[str, str]:
 
 
 @app.get("/api/npcs", response_model=list[NpcSummary])
-def list_npcs(language: str | None = None) -> list[dict]:
-    return repository.list_npcs(request_language(language))
+def list_npcs() -> list[dict]:
+    return repository.list_npcs(settings.game_language)
 
 
 @app.get("/api/npcs/{npc_id}", response_model=NpcSummary)
-def get_npc(npc_id: str, language: str | None = None):
-    npc = repository.get_npc(npc_id, request_language(language))
+def get_npc(npc_id: str):
+    npc = repository.get_npc(npc_id, settings.game_language)
     if npc is None:
         raise HTTPException(status_code=404, detail=f"Unknown NPC '{npc_id}'")
     return npc
 
 
 @app.post("/api/npcs/{npc_id}/conversations", response_model=ConversationOut, status_code=201)
-def start_conversation(npc_id: str, body: StartConversationIn | None = None):
-    language = request_language(body.language if body else None)
+def start_conversation(npc_id: str, body: StartConversationIn = StartConversationIn()):
+    language = body.language or settings.game_language
     npc = repository.get_npc(npc_id, language)
     if npc is None:
         raise HTTPException(status_code=404, detail=f"Unknown NPC '{npc_id}'")

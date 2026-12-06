@@ -5,6 +5,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
+from .i18n import normalize_language
+
 Speaker = Literal["player", "npc"]
 
 
@@ -71,6 +73,11 @@ class Message(BaseModel):
 class StartConversationIn(BaseModel):
     # en | pt-BR; omitted means the server's GAME_LANGUAGE. Fixed for the whole conversation.
     language: str | None = None
+
+    @field_validator("language")
+    @classmethod
+    def supported(cls, value: str | None) -> str | None:
+        return value if value is None else normalize_language(value)
 
 
 class ConversationOut(BaseModel):

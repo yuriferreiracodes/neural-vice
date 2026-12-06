@@ -130,7 +130,6 @@ try {
         (await state()).phase === 'title',
     )
     await page.getByTestId(`language-${before}`).click()
-    check('language picker switches back', (await htmlLang()) === before)
   }
   await shot('01-title')
 

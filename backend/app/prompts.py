@@ -34,8 +34,8 @@ STAY IN CHARACTER
 """
 
 
-def build_system_prompt(npc: NpcProfile, language: str | None = None) -> str:
-    rules = LANGUAGE_RULES[language or npc.language].format(level=npc.language_level)
+def build_system_prompt(npc: NpcProfile) -> str:
+    rules = LANGUAGE_RULES[npc.language].format(level=npc.language_level)
     return SYSTEM_TEMPLATE.format(
         name=npc.name,
         role=npc.role,

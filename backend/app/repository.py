@@ -33,8 +33,7 @@ def delete_npcs_except(keep: list[str]) -> None:
 
 
 def _profile(row: dict[str, Any], language: str) -> NpcProfile:
-    source = NpcSource(id=row["id"], name=row["name"], role=row["role"], **json.loads(row["profile"] or "{}"))
-    return source.localized(language)
+    return NpcSource(id=row["id"], name=row["name"], role=row["role"], **json.loads(row["profile"] or "{}")).localized(language)
 
 
 def list_npcs(language: str) -> list[dict[str, Any]]:

@@ -632,6 +632,7 @@ kbd {
 }
 
 .language-option {
+  position: relative;
   padding: 0.45rem 1.1rem;
   font: inherit;
   font-family: var(--display-font);
@@ -653,15 +654,15 @@ kbd {
 
 .language-option:hover,
 .language-option:focus-visible {
+  z-index: 1; /* its border sits on top of the neighbour's */
   border-color: var(--cyan);
   outline: none;
-  position: relative;
 }
 
-.language-option.is-on {
+.language-option[aria-checked='true'] {
+  z-index: 1;
   border-color: var(--pink);
   color: var(--amber);
-  position: relative;
   box-shadow: 0 0 14px rgba(255, 63, 180, 0.55);
 }
 

@@ -30,8 +30,3 @@ LANGUAGE_RULES = {
         "- Use \"você\" with the player. Natural Brazilian wording, never European Portuguese."
     ),
 }
-
-
-def resolve_language(raw: str | None, default: str) -> str:
-    """The language a request asks for (None: the server default). Raises ValueError if unsupported."""
-    return default if raw is None else normalize_language(raw)

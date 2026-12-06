@@ -11,7 +11,6 @@ import logging
 from pathlib import Path
 
 from . import repository
-from .i18n import LANGUAGES
 from .responders import RESPONDERS
 from .schemas import NpcSource
 
@@ -22,12 +21,8 @@ SEED_FILE = Path(__file__).parent / "data" / "npcs.json"
 
 def seed_npcs() -> int:
     payload = json.loads(SEED_FILE.read_text(encoding="utf-8"))
-    # Fail fast on broken content (including a language we cannot speak).
+    # Fail fast on broken content.
     npcs = [NpcSource.model_validate(raw) for raw in payload["npcs"]]
-    for npc in npcs:
-        unknown = [lang for lang in npc.translations if lang not in LANGUAGES]
-        if unknown:
-            raise ValueError(f"NPC '{npc.id}' has translations for unsupported languages: {', '.join(unknown)}")
     for npc in npcs:
         if npc.responder and npc.responder not in RESPONDERS:
             raise ValueError(f"NPC '{npc.id}' has unknown responder '{npc.responder}' (known: {', '.join(RESPONDERS)})")

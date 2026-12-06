@@ -34,10 +34,7 @@ export function TitleScreen() {
   )
 }
 
-/**
- * Language of the menus and of the NPCs, remembered by the browser. It applies at once
- * (no restart): a conversation takes the language it starts with.
- */
+/** Language of the menus and the NPCs; applies at once, a conversation keeps the one it started with. */
 export function LanguagePicker() {
   const t = useT()
   const language = useLanguage()
@@ -50,7 +47,7 @@ export function LanguagePicker() {
           type="button"
           role="radio"
           aria-checked={language === code}
-          className={`language-option ${language === code ? 'is-on' : ''}`}
+          className="language-option"
           data-testid={`language-${code}`}
           lang={code}
           onClick={() => setLanguage(code)}

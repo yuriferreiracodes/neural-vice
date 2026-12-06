@@ -1,14 +1,12 @@
 /**
  * Interface text in the player's language. The player picks it in the game
- * (title / pause screen, remembered by the browser); until then the default is
- * GAME_LANGUAGE (en | pt-BR), which docker-compose passes to Vite as
- * VITE_GAME_LANGUAGE. The NPCs follow it: the chosen language is sent to the
- * backend when a conversation starts.
+ * (remembered by the browser); until then GAME_LANGUAGE (en | pt-BR, passed to
+ * Vite as VITE_GAME_LANGUAGE) is the default. The NPCs follow: the language is
+ * sent to the backend when a conversation starts.
  *
- * In components use `useT()` (re-renders on a language change); elsewhere
- * `getT()` / `getLanguage()`.
+ * Components use `useT()` so they re-render on a change; other code `getT()`.
  *
- * Adding a language: add it to LANGUAGES (with its own name), write its
+ * Adding a language: add it to LANGUAGES and LANGUAGE_NAMES, write its
  * dictionary (TypeScript makes sure no string is missing), and add the backend
  * side in backend/app/i18n.py.
  */
@@ -147,24 +145,15 @@ const ptBR: Strings = {
 
 const DICTIONARIES: Record<Language, Strings> = { en, 'pt-BR': ptBR }
 
-/** The language in use now (outside React; components should use useLanguage). */
-export const getLanguage = (): Language => useSettingsStore.getState().language ?? DEFAULT_LANGUAGE
+const current = (s: { language: Language | null }): Language => s.language ?? DEFAULT_LANGUAGE
 
-/** The interface strings in use now (outside React; components should use useT). */
-export const getT = (): Strings => DICTIONARIES[getLanguage()]
+export const getLanguage = () => current(useSettingsStore.getState())
+export const useLanguage = () => useSettingsStore(current)
+export const getT = () => DICTIONARIES[getLanguage()]
+export const useT = () => DICTIONARIES[useLanguage()]
 
-export function useLanguage(): Language {
-  return useSettingsStore((s) => s.language) ?? DEFAULT_LANGUAGE
-}
-
-/** The interface strings; the component re-renders when the player changes language. */
-export function useT(): Strings {
-  return DICTIONARIES[useLanguage()]
-}
-
-// Keep <html lang> in step (accessibility, browser translation prompts, e2e checks).
-const applyDocumentLanguage = () => {
+const syncHtmlLang = () => {
   document.documentElement.lang = getLanguage()
 }
-applyDocumentLanguage()
-useSettingsStore.subscribe(applyDocumentLanguage)
+syncHtmlLang()
+useSettingsStore.subscribe(syncHtmlLang)
