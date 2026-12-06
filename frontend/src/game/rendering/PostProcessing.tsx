@@ -104,7 +104,7 @@ function pass(fragmentShader: string, uniforms: Record<string, { value: unknown 
 }
 
 /** ?res=480 overrides the internal resolution (the e2e test uses it: software WebGL is slow). */
-const TARGET_HEIGHT = Number(new URLSearchParams(window.location.search).get('res')) || LOOK.targetHeight
+export const TARGET_HEIGHT = Number(new URLSearchParams(window.location.search).get('res')) || LOOK.targetHeight
 
 /**
  * Renders the scene into a low-resolution target (LOOK.targetHeight lines), adds bloom and
