@@ -49,7 +49,7 @@ def test_daisy_has_the_traits_from_her_brief():
     daisy = next(n for n in authored_npcs() if n.id == "daisy")
     assert daisy.responder is None  # played by the AI, no longer pinned to "Hey."
     assert [t.name for t in daisy.personality.traits] == [
-        "Determined", "Ambitious", "Rebellious", "Confident", "Cunning", "Brave", "Resilient",
+        "Easygoing", "Curious", "Witty", "Opinionated", "Ambitious", "Loyal", "Confident",
     ]
 
 

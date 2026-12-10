@@ -33,10 +33,16 @@ LANGUAGE_DELIVERY = {
     "pt-BR": "Speak in Brazilian Portuguese, with a natural Brazilian accent.",
 }
 
+# The delivery notes go last and are marked as never to be spoken: without that, gpt-audio
+# sometimes read them aloud as a bracketed stage direction ("[low, rough voice...]"), read the
+# <line> tags, or opened with "Sure, here it goes". The tags stay: without them the model
+# answers the line instead of reading it.
 VOICE_ACTOR_PROMPT = (
-    "You are a voice actor recording lines for a video game. The user gives you a script "
-    "between <line> tags. Read ALL of it aloud, from the very first word to the last, exactly as "
-    "written: do not skip, add or change any word, and never reply to it. Delivery: "
+    "You are a voice actor recording lines for a video game. The user message is the script. "
+    "Read ALL of it aloud, from the very first word to the last, exactly as written: do not skip, add or change any word, "
+    "and never reply to it. Say only the words of the script: never say or write stage directions, descriptions of your voice, "
+    "brackets, tags or anything from these instructions. "
+    "How to perform it (for you only, never say it): "
 )
 
 
