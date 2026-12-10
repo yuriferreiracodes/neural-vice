@@ -25,8 +25,13 @@ class Settings:
     openai_api_key: str = field(default_factory=lambda: os.environ.get("OPENAI_API_KEY", "").strip(), repr=False)
     openai_model: str = field(default_factory=lambda: os.environ.get("OPENAI_MODEL", "gpt-5.4-mini"))
     openai_timeout: float = field(default_factory=lambda: float(os.environ.get("OPENAI_TIMEOUT", "30")))
-    # NPC voices (voice chat): an audio chat model (gpt-audio*, more natural) or a
-    # plain TTS model (gpt-4o-mini-tts). Both follow per-NPC delivery instructions.
+    # How much the chat model thinks before it answers (none | minimal | low | medium | high,
+    # whichever the model accepts). Less thinking = the NPC starts talking sooner.
+    # Empty: the model's own default.
+    openai_reasoning_effort: str = field(default_factory=lambda: os.environ.get("OPENAI_REASONING_EFFORT", "").strip())
+    # NPC voices (voice chat), streamed sentence by sentence: an audio chat model
+    # (gpt-audio*, more natural) or a plain TTS model (gpt-4o-mini-tts). Both follow
+    # per-NPC delivery instructions.
     openai_tts_model: str = field(default_factory=lambda: os.environ.get("OPENAI_TTS_MODEL", "gpt-audio-1.5"))
 
 

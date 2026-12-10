@@ -25,9 +25,12 @@ not set. To play offline with fixed lines, set `NPC_RESPONDER=scripted`.
 
 **Voice chat:** turn it on in the title screen. In a talk, hold **E**, speak, then let
 go. Your browser turns your voice into text (Chrome or Edge). The detective speaks with
-an OpenAI voice. `OPENAI_TTS_MODEL` sets the model (default `gpt-audio-1.5`;
-`gpt-4o-mini-tts` sounds flatter and will stop on 2027-01-06). Each NPC has `voice` and
-`voice_instructions` in `npcs.json`.
+an OpenAI voice, streamed: each sentence is voiced as soon as the model has written it, so
+the NPC starts talking before the reply is finished. `OPENAI_TTS_MODEL` sets the model
+(default `gpt-audio-1.5`; `gpt-4o-mini-tts` is the openai.fm model, flatter, and will stop
+on 2027-01-06). Each NPC has `voice` and `voice_instructions` in `npcs.json` (try them at
+https://www.openai.fm). `OPENAI_REASONING_EFFORT` trades the model's thinking for speed;
+the backend logs each reply's timings (`first_text_ms`, `first_audio_ms`, ...).
 
 **Language:** pick **English** or **Português** on the title screen (or the pause screen). It
 changes the menus and the NPCs together, at once, with no restart; the browser remembers it,
@@ -73,7 +76,7 @@ llvmpipe the browser is rendering in software, so low FPS is expected.
   ```bash
   docker compose run --rm --no-deps frontend npm run typecheck
   docker compose run --rm --no-deps frontend npm run build
-  docker compose exec backend pytest tests      # backend unit tests (prompts, NPC content)
+  docker compose exec backend pytest tests      # backend unit tests (prompts, NPC content, streamed replies)
   ```
   Both Dockerfiles have a `prod` target (nginx, and uvicorn as non-root).
 - **Reset the database:** `docker compose down -v`. NPCs in `backend/app/data/npcs.json`
@@ -157,7 +160,8 @@ backend/app/
   openai_responder.py    LangChain chain -> OpenAI
   prompts.py             shared system prompt for AI NPCs
   i18n.py                languages and AI language rules
-  speech.py              NPC voice: GET /api/messages/{id}/speech (MP3)
+  live_reply.py          streamed turn: reply text + voice, sentence by sentence (NDJSON)
+  speech.py              NPC voice as streamed PCM (also GET /api/messages/{id}/speech)
   schemas.py             NPC and conversation schemas
   repository.py, db.py   MySQL access and migrations
   data/npcs.json         NPC profiles

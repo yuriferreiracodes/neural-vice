@@ -356,7 +356,8 @@ try {
     check('accented text survives the round trip', s.messages[4]?.text === 'Qualquer coisa em português, com acentuação.')
 
     // Voice chat: speak through the (simulated) microphone, hear the detective.
-    const speech = page.waitForResponse((r) => /\/api\/messages\/\d+\/speech$/.test(r.url()), { timeout: 60_000 }).catch(() => null)
+    // Voice chat replies come as one stream: the text and the NPC's audio, sentence by sentence.
+    const live = page.waitForResponse((r) => /\/api\/conversations\/[^/]+\/messages\/live$/.test(r.url()), { timeout: 60_000 }).catch(() => null)
     await input.evaluate((el) => el.blur())
     await page.keyboard.down('e') // push-to-talk: hold E...
     await sleep(1200)
@@ -365,12 +366,18 @@ try {
     await page.waitForFunction(() => window.__nv.state().messages.length === 8 && !window.__nv.state().awaitingReply, null, { timeout: 60_000 })
     s = await state()
     check('voice: releasing E sends the spoken words as the player line', s.messages[6]?.speaker === 'player' && s.messages[6]?.text === 'This is a voice test', s.messages[6]?.text)
-    const audio = await speech
+    const stream = await live
+    const events = ((await stream?.text().catch(() => '')) ?? '')
+      .split('\n')
+      .filter(Boolean)
+      .map((line) => JSON.parse(line))
+    const types = events.map((e) => e.type)
+    check('voice: the reply streams its text in the same request', stream?.status() === 200 && types.includes('exchange'), types.join(','))
     if (health.voice_ready === 'yes') {
       check(
-        "voice: the detective's line comes back as audio",
-        audio?.status() === 200 && (audio?.headers()['content-type'] ?? '').startsWith('audio/mpeg'),
-        `status=${audio?.status()}`,
+        "voice: the detective's line streams in as audio",
+        types.includes('audio') && !types.includes('voice_error'),
+        `events=${types.length} audio=${types.filter((t) => t === 'audio').length}`,
       )
     } else {
       await page.getByTestId('voice-error').waitFor({ timeout: 10_000 })

@@ -116,6 +116,11 @@ class PlayerMessageIn(BaseModel):
         return value
 
 
+class LivePlayerMessageIn(PlayerMessageIn):
+    # Voice chat: also stream the NPC's reply as audio.
+    voice: bool = False
+
+
 class ExchangeOut(BaseModel):
     """One turn: what the player said and the NPC's answer."""
 
