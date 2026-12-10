@@ -42,6 +42,14 @@ export class DialogueError extends Error {
   }
 }
 
+/** Voice chat: the NPC's reply is also streamed as audio, starting before the text is complete. */
+export interface VoiceReply {
+  /** Each piece of the NPC's voice, in order: 16-bit little-endian mono PCM (see voice/npcVoice.ts). */
+  onAudio: (pcm: Uint8Array) => void
+  /** The voice failed; the reply still arrives as text. */
+  onError: (code: string) => void
+}
+
 /**
  * Where the NPC's side of a conversation comes from. The HTTP source asks the
  * backend, which decides who answers (an AI model or scripted lines), so the UI
@@ -50,5 +58,6 @@ export class DialogueError extends Error {
 export interface DialogueSource {
   /** The language is fixed for the whole conversation: the NPC speaks it from the first line. */
   start(npcId: string, language: Language): Promise<Conversation>
-  send(conversationId: string, text: string): Promise<Exchange>
+  /** Resolves once the reply text is complete; with `voice`, its audio may keep coming after that. */
+  send(conversationId: string, text: string, voice?: VoiceReply): Promise<Exchange>
 }

@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { HttpDialogueSource } from './httpDialogueSource'
 import { getLanguage, getT } from '../i18n'
 import { npcById } from '../game/npc/registry'
-import { DialogueError, type ChatMessage, type DialogueSource, type NpcSummary } from './types'
+import { DialogueError, type ChatMessage, type DialogueSource, type NpcSummary, type VoiceReply } from './types'
 
 type Status = 'closed' | 'connecting' | 'open' | 'error'
 
@@ -29,7 +29,8 @@ interface DialogueState {
   /** True while the typewriter is still revealing the NPC's latest line. */
   typing: boolean
   open: (npcId: string, displayName: string) => Promise<void>
-  send: (text: string) => Promise<void>
+  /** With `voice`, the reply is also spoken as it streams in (voice chat). */
+  send: (text: string, voice?: VoiceReply) => Promise<void>
   close: () => void
   setTyping: (typing: boolean) => void
   takeUndelivered: () => string | null
@@ -80,7 +81,7 @@ export const useDialogueStore = create<DialogueState>((set, get) => ({
     }
   },
 
-  async send(raw) {
+  async send(raw, voice) {
     const text = raw.trim().slice(0, MAX_MESSAGE_LENGTH)
     const { status, conversationId, awaitingReply } = get()
     if (!text || status !== 'open' || !conversationId || awaitingReply) return
@@ -89,7 +90,7 @@ export const useDialogueStore = create<DialogueState>((set, get) => ({
     set((s) => ({ messages: [...s.messages, pending], awaitingReply: true, error: null, undelivered: null }))
     const beat = sleep(Math.min(MAX_PLAYER_LINE_MS, MIN_PLAYER_LINE_MS + text.length * PLAYER_LINE_MS_PER_CHAR))
     try {
-      const exchange = await source.send(conversationId, text)
+      const exchange = await source.send(conversationId, text, voice)
       await beat
       if (get().conversationId !== conversationId) return // left meanwhile
       set((s) => ({

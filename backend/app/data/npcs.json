@@ -20,8 +20,8 @@
       },
       "scene": "Late at night. You stand by a pink pillar in the bar with your arms crossed, watching the door. A stranger in a red flower shirt walks up and talks to you.",
       "language_level": "A1",
-      "voice": "cedar",
-      "voice_instructions": "Voice of a serious, tired police detective in his fifties: low, calm and deliberate, a little rough. Short pauses between sentences. Never cheerful.",
+      "voice": "ash",
+      "voice_instructions": "Voice affect: low, rough and tired; a police detective in his fifties who has heard every lie. Tone: serious, calm and suspicious; never cheerful, never warm. Pacing: slow and deliberate, with short pauses between sentences. Emotion: restrained; quiet pressure, as if studying the person in front of him.",
       "greeting": null,
       "scripted_replies": [
         "I've got nothing to say to you. Not here, not tonight.",
@@ -59,8 +59,8 @@
       },
       "scene": "Late at night. You lean against the aqua pillar, across the room from the detective, and you keep an eye on him. A stranger in a red flower shirt walks up and talks to you.",
       "language_level": "A1",
-      "voice": "marin",
-      "voice_instructions": "Young woman in her twenties: confident, quick and a little defiant, with a dry, street-smart edge. Never shy or sweet.",
+      "voice": "coral",
+      "voice_instructions": "Voice affect: young woman in her twenties; confident, quick and a little defiant. Tone: sarcastic and street-smart, with a dry edge; never shy, never sweet. Pacing: fast and sharp, slowing down only to make a point. Emotion: cool and in control; mild contempt for cops, curiosity about the stranger.",
       "greeting": null,
       "scripted_replies": [
         "Not now, pal. I've got plans, and you're not in them.",

@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { lastMessage, MAX_MESSAGE_LENGTH, useDialogueStore } from '../dialogue/dialogueStore'
-import type { ChatMessage, Speaker } from '../dialogue/types'
+import type { ChatMessage, Speaker, VoiceReply } from '../dialogue/types'
 import { endDialogue } from '../game/session'
 import { INTERACTION, PLAYER } from '../game/config'
 import { NPCS, npcById } from '../game/npc/registry'
 import { useT } from '../i18n'
 import { useSettingsStore } from '../state/settingsStore'
 import { listen, speechRecognitionSupported, type ListenError } from '../voice/speechRecognition'
-import { playNpcLine, stopNpcVoice } from '../voice/npcVoice'
+import { playNpcLine, startNpcLine, stopNpcVoice } from '../voice/npcVoice'
 import { MicIcon } from './TitleScreen'
 
 /** Earlier lines kept visible above the current one, like subtitles scrolling up. */
@@ -80,16 +80,36 @@ export function DialogueBox() {
     if (d.status === 'open' && !voice) input.current?.focus()
   }, [d.status, d.awaitingReply, voice])
 
-  // Voice chat: say each new NPC line out loud (the text still types out as usual).
+  // Voice chat: replies are spoken as they stream in (see voiceReply). Other NPC lines,
+  // such as a greeting, are spoken when they appear (the text still types out as usual).
+  const isReply = d.messages.at(-2)?.speaker === 'player'
   useEffect(() => {
-    if (!voice || !current || current.speaker !== 'npc' || current.id < 0 || spoken.current.has(current.id)) return
+    if (!voice || !current || current.speaker !== 'npc' || current.id < 0 || isReply || spoken.current.has(current.id)) return
     spoken.current.add(current.id)
     setVoiceError(null)
     playNpcLine(current.id).catch((err) => {
       if (import.meta.env.DEV) console.warn('[voice] NPC line:', err)
       setVoiceError(t.dialogue.voiceErrors.npcVoice)
     })
-  }, [voice, current])
+  }, [voice, current, isReply])
+
+  // A reply that failed is not stored: silence whatever of it was already spoken.
+  useEffect(() => {
+    if (d.error) stopNpcVoice()
+  }, [d.error])
+
+  /** Voice chat: speak the reply while it streams in. The line is claimed now, so leaving or
+   *  talking again before its audio arrives (stopNpcVoice) keeps it silent. */
+  const voiceReply = (): VoiceReply | undefined => {
+    if (!voice) return undefined
+    return {
+      onAudio: startNpcLine(),
+      onError: (code) => {
+        if (import.meta.env.DEV) console.warn('[voice] NPC reply:', code)
+        setVoiceError(t.dialogue.voiceErrors.npcVoice)
+      },
+    }
+  }
 
   // Leaving the conversation silences the NPC and the microphone.
   useEffect(
@@ -113,7 +133,7 @@ export function DialogueBox() {
       onInterim: (text) => setDraft(text),
       onFinal: (text) => {
         setDraft('')
-        if (text) void useDialogueStore.getState().send(text)
+        if (text) void useDialogueStore.getState().send(text, voiceReply())
       },
       onError: (error: ListenError) => setVoiceError(t.dialogue.voiceErrors[error]),
       onEnd: () => {
@@ -165,7 +185,7 @@ export function DialogueBox() {
     if (d.awaitingReply) return
     finish()
     stopNpcVoice()
-    void d.send(draft)
+    void d.send(draft, voiceReply())
     setDraft('')
     if (voice) input.current?.blur() // hand E back to push-to-talk
   }

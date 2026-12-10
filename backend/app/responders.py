@@ -6,7 +6,7 @@ The API only talks to the Responder protocol. Pick one with NPC_RESPONDER:
 Adding another provider means one more class and one more entry in RESPONDERS.
 """
 
-from collections.abc import Callable
+from collections.abc import AsyncIterator, Callable
 from typing import Protocol
 
 from .config import settings
@@ -27,6 +27,10 @@ class Responder(Protocol):
         """history: the conversation so far, oldest first, not including player_text."""
         ...
 
+    def stream(self, npc: NpcProfile, history: list[Message], player_text: str) -> AsyncIterator[str]:
+        """The same reply, in pieces as they are written (voice chat starts speaking early)."""
+        ...
+
 
 class ScriptedResponder:
     """Cycles through the NPC's authored replies, ignoring what the player said."""
@@ -34,6 +38,9 @@ class ScriptedResponder:
     def reply(self, npc: NpcProfile, history: list[Message], player_text: str) -> str:
         answered = sum(1 for m in history if m.speaker == "npc" and m.text != npc.greeting)
         return npc.scripted_replies[answered % len(npc.scripted_replies)]
+
+    async def stream(self, npc: NpcProfile, history: list[Message], player_text: str) -> AsyncIterator[str]:
+        yield self.reply(npc, history, player_text)
 
 
 class UnavailableResponder:
@@ -45,6 +52,10 @@ class UnavailableResponder:
 
     def reply(self, npc: NpcProfile, history: list[Message], player_text: str) -> str:
         raise self.error
+
+    async def stream(self, npc: NpcProfile, history: list[Message], player_text: str) -> AsyncIterator[str]:
+        raise self.error
+        yield  # makes this an async generator
 
 
 def _openai() -> Responder:
