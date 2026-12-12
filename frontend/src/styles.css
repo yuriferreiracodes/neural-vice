@@ -757,18 +757,24 @@ kbd {
 }
 
 /* ---------- title screen switches (voice chat, settings) ---------- */
+/* The column is as wide as its widest button, and every button fills it: same width in any language. */
 .title-toggles {
   margin-top: 1.8rem;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   gap: 0.8rem;
+}
+
+.title-toggles .toggle {
+  width: 100%;
+  justify-content: center;
 }
 
 .toggle-row {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   gap: 0.4rem;
 }
 
@@ -865,6 +871,7 @@ kbd {
 }
 
 .toggle-note {
+  text-align: center;
   font-size: 0.8rem;
   opacity: 0.7;
 }
