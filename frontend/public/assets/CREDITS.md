@@ -11,8 +11,8 @@ next to the files.
 
 All dialogue is original to this project. Wall, floor, wood, neon, poster, painting and window textures are
 painted procedurally at runtime (`src/game/world/textures.ts`). The potted palms, lounge sofa,
-armchairs, coffee table, bottles and glasses are original geometry built in code (`Palm.tsx`, `Sofa.tsx`,
-`BackBar.tsx`, `BarCounter.tsx`).
+armchairs, coffee table, bistro tables and chairs, bottles and glasses are original geometry built in code
+(`Palm.tsx`, `Sofa.tsx`, `BistroSet.tsx`, `BackBar.tsx`, `BarCounter.tsx`).
 
 ## Characters
 

@@ -3,6 +3,8 @@ export const PALETTE = {
   pink: '#ff7ab8',
   hotPink: '#ff2e93',
   blush: '#f4b3cc',
+  /** Diner seat vinyl (booth and bistro chairs). */
+  vinyl: '#ff6fae',
   salmon: '#ff9a8b',
   peach: '#ffc29a',
   teal: '#22b3a6',
