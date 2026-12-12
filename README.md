@@ -39,10 +39,16 @@ and a conversation uses the language it starts with. `GAME_LANGUAGE` in `.env` (
 `frontend/src/i18n.ts` (menus), `backend/app/data/npcs.json` (`translations`),
 `backend/app/i18n.py` (AI rules).
 
-**Debug mode:** switch it on in the title screen (next to voice chat) to show FPS, frame
-time, a frame graph, CPU time per frame, draw calls and triangles, the render resolution and
-the graphics card, top left. The browser remembers it. If the card says SwiftShader or
-llvmpipe the browser is rendering in software, so low FPS is expected.
+**Settings:** the **Settings** button on the title screen (and the pause screen) opens a menu
+with two switches. The browser remembers both.
+
+- **Graphics debug** shows FPS, frame time, a frame graph, CPU time per frame, draw calls and
+  triangles, the render resolution and the graphics card, top left. If the card says
+  SwiftShader or llvmpipe the browser is rendering in software, so low FPS is expected.
+- **Coordinates** shows where the player stands, top centre: `X` and `Z` in metres (the units
+  of `frontend/src/game/world/layout.ts`: +X east, +Z south, towards the entrance) and the
+  direction the player faces (`0° S`, `90° E`, ...). Put it in a screenshot to say where in
+  the bar something should go.
 
 | Service    | URL                              | Notes                              |
 |------------|----------------------------------|------------------------------------|

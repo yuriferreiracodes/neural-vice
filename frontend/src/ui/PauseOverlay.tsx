@@ -1,6 +1,7 @@
 import { startOrResume } from '../game/session'
 import { ControlsList, LanguagePicker } from './TitleScreen'
 import { useT } from '../i18n'
+import { SettingsButton } from './SettingsMenu'
 
 export function PauseOverlay() {
   const t = useT()
@@ -10,6 +11,9 @@ export function PauseOverlay() {
       <div className="press-start blink">{t.pause.resume}</div>
       <ControlsList />
       <LanguagePicker />
+      <div className="title-toggles">
+        <SettingsButton />
+      </div>
     </div>
   )
 }

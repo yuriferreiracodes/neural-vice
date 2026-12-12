@@ -80,7 +80,7 @@ function Panel() {
   )
 }
 
-/** Performance numbers, top left, while debug mode is on (title screen switch). */
+/** Performance numbers, top left, while graphics debug is on (Settings menu). */
 export function DebugOverlay() {
   return useSettingsStore((s) => s.debug) ? <Panel /> : null
 }

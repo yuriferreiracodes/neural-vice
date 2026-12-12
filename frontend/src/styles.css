@@ -426,6 +426,24 @@ kbd {
   color: var(--pink);
 }
 
+/* ---------- coordinates (top centre, same look as the debug panel) ---------- */
+.coords-panel {
+  left: 50%;
+  flex-direction: row;
+  gap: 1rem;
+  transform: translateX(-50%);
+}
+
+.coords-panel .debug-value {
+  min-width: 4.2em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The mouse hint also sits top centre: move it below the coordinates. */
+.app:has(.coords-panel) .mouse-hint {
+  top: 4.4rem;
+}
+
 @keyframes cue-bob {
   50% {
     transform: translateY(-4px);
@@ -738,7 +756,7 @@ kbd {
   box-shadow: 0 0 14px rgba(255, 63, 180, 0.55);
 }
 
-/* ---------- title screen switches (voice chat, debug) ---------- */
+/* ---------- title screen switches (voice chat, settings) ---------- */
 .title-toggles {
   margin-top: 1.8rem;
   display: flex;
@@ -842,6 +860,67 @@ kbd {
 .toggle-note {
   font-size: 0.8rem;
   opacity: 0.7;
+}
+
+/* ---------- settings menu (opened from the title or pause screen) ---------- */
+.settings-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5, 0, 10, 0.6);
+  cursor: default;
+}
+
+.settings-menu {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.9rem;
+  padding: 1.4rem 1.6rem;
+  background: var(--panel);
+  border: 2px solid var(--pink);
+  box-shadow:
+    0 0 0 2px #000,
+    0 0 28px rgba(255, 63, 180, 0.45);
+}
+
+.settings-menu h2 {
+  margin: 0 0 0.3rem;
+  font-family: var(--display-font);
+  font-size: 1.4rem;
+  letter-spacing: 0.2em;
+  text-align: center;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 2px 2px 0 var(--pink);
+}
+
+.settings-menu .toggle {
+  justify-content: space-between;
+}
+
+.settings-close {
+  align-self: center;
+  margin-top: 0.3rem;
+  padding: 0.4rem 1.2rem;
+  font: inherit;
+  font-family: var(--display-font);
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--amber);
+  background: transparent;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+}
+
+.settings-close:hover,
+.settings-close:focus-visible {
+  border-color: var(--cyan);
+  outline: none;
 }
 
 .dialogue-input button.dialogue-mic {

@@ -10,9 +10,12 @@ interface SettingsState {
   /** The language the player picked; null follows the game's default (GAME_LANGUAGE). */
   language: Language | null
   setLanguage: (language: Language) => void
-  /** Show the performance overlay (FPS, draw calls...). */
+  /** Show the graphics debug overlay (FPS, draw calls...). */
   debug: boolean
   setDebug: (on: boolean) => void
+  /** Show the player's coordinates, top centre (for placing things in the scene). */
+  coords: boolean
+  setCoords: (on: boolean) => void
 }
 
 export const useSettingsStore = create<SettingsState>()(
@@ -24,6 +27,8 @@ export const useSettingsStore = create<SettingsState>()(
       setLanguage: (language) => set({ language }),
       debug: false,
       setDebug: (debug) => set({ debug }),
+      coords: false,
+      setCoords: (coords) => set({ coords }),
     }),
     { name: 'neural-vice-settings' },
   ),

@@ -8,6 +8,7 @@ import { PauseOverlay } from './ui/PauseOverlay'
 import { Hud } from './ui/Hud'
 import { DialogueBox } from './ui/DialogueBox'
 import { DebugOverlay } from './ui/DebugOverlay'
+import { CoordsOverlay } from './ui/CoordsOverlay'
 import { LOOK } from './game/config'
 
 export default function App() {
@@ -22,6 +23,7 @@ export default function App() {
         {phase === 'paused' && <PauseOverlay />}
         {phase === 'dialogue' && dialogueOpen && <DialogueBox />}
         <DebugOverlay />
+        <CoordsOverlay />
         <div className="scanlines" style={{ opacity: LOOK.scanlines }} />
       </div>
     </KeyboardControls>
