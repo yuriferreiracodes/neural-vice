@@ -203,8 +203,12 @@ Key decisions:
     labels and caps, and a warm light strip under each shelf. Each shape takes two draw
     calls (bottles and labels).
   - `world/BarCounter.tsx`: see-through tumblers and a martini glass.
+  - `world/BistroSet.tsx`: the bistro table and its two 80s diner chairs. Each chair is
+    one bent chrome tube (sled base and back frame) with a foot rail, a rounded vinyl
+    seat and a tufted backrest with teal piping, and a blob shadow. The parts that share
+    a material are merged once, so a whole set takes five draw calls (plus the shadows).
 
-  The other props (lamp, frames, rug, chairs, round tables, door, crates, jars) are still
+  The other props (lamp, frames, rug, round tables, door, crates, jars) are still
   KayKit models.
 - **Conversations:** free text. The frontend sends the player's text to the backend. The
   backend saves every message in MySQL (`conversations`, `messages`) and asks a

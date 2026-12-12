@@ -3,6 +3,8 @@
  * neon uses unlit materials pushed above 1.0 so it blooms.
  */
 import { Color, MeshBasicMaterial, MeshLambertMaterial, MeshPhongMaterial, type Texture } from 'three'
+import { marble, tiled, tuftedVinyl as tuftedTexture } from './textures'
+import { PALETTE } from './palette'
 
 const cache = new Map<string, MeshLambertMaterial | MeshBasicMaterial | MeshPhongMaterial>()
 
@@ -60,3 +62,17 @@ export function glossy(
   }
   return m
 }
+
+/*
+ * Presets shared by several props. The cache keeps one material per key, so a key
+ * must always come with the same parameters: define it once here.
+ */
+const VINYL = { shininess: 45, specular: '#6a4a5a' }
+
+export const chrome = () => glossy('chrome', { color: PALETTE.chrome, shininess: 120, specular: '#ffffff', emissive: '#1a1d22' })
+export const marbleTop = () => glossy('tableTop', { map: tiled(marble(), 1, 1), shininess: 110 })
+export const tealEdge = () => glossy('tableEdge', { color: PALETTE.teal, shininess: 80 })
+export const vinylSeat = () => glossy('boothSeat', { color: PALETTE.vinyl, ...VINYL })
+/** Button-tufted vinyl; the key sets how often the buttons repeat on that surface. */
+export const tuftedVinyl = (key: string, repeatX: number, repeatY: number) =>
+  glossy(key, { map: tiled(tuftedTexture(PALETTE.vinyl), repeatX, repeatY), ...VINYL })

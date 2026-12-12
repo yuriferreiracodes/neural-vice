@@ -43,7 +43,6 @@ export const MODELS = {
   frameA: `${FURNITURE}/pictureframe_large_A.gltf`,
   frameB: `${FURNITURE}/pictureframe_large_B.gltf`,
   rug: `${FURNITURE}/rug_rectangle_stripes_A.gltf`,
-  chair: `${RESTAURANT}/chair_A.gltf`,
   roundTable: `${RESTAURANT}/table_round_A_small.gltf`,
   crate: `${RESTAURANT}/crate.gltf`,
   door: `${RESTAURANT}/door_A.gltf`,
