@@ -38,7 +38,6 @@ function make(key: string, w: number, h: number, seed: number, paint: Painter, r
   const tex = filterTexture(new CanvasTexture(canvas))
   tex.colorSpace = SRGBColorSpace
   if (repeat) tex.wrapS = tex.wrapT = RepeatWrapping
-  tex.userData.filtered = true
   cache.set(key, tex)
   return tex
 }
@@ -61,7 +60,6 @@ function addGrain(g: CanvasRenderingContext2D, w: number, h: number, rnd: () => 
 export function tiled(tex: CanvasTexture, rx: number, ry: number) {
   const t = tex.clone()
   t.repeat.set(rx, ry)
-  t.userData.filtered = true
   t.needsUpdate = true
   return t
 }

@@ -1,5 +1,5 @@
-/** Bilinear + mipmapped sampling for every texture (procedural and GLTF). */
-import { LinearFilter, LinearMipmapLinearFilter, type Material, type Texture } from 'three'
+/** Bilinear + mipmapped sampling for the textures painted in code. */
+import { LinearFilter, LinearMipmapLinearFilter, type Texture } from 'three'
 
 export function filterTexture<T extends Texture>(texture: T): T {
   texture.magFilter = LinearFilter
@@ -8,17 +8,4 @@ export function filterTexture<T extends Texture>(texture: T): T {
   texture.generateMipmaps = true
   texture.needsUpdate = true
   return texture
-}
-
-const TEXTURE_SLOTS = ['map', 'emissiveMap', 'alphaMap'] as const
-
-export function filterMaterialTextures(material: Material) {
-  const m = material as unknown as Record<string, Texture | null | undefined>
-  for (const slot of TEXTURE_SLOTS) {
-    const tex = m[slot]
-    if (tex && !tex.userData.filtered) {
-      tex.userData.filtered = true
-      filterTexture(tex)
-    }
-  }
 }
