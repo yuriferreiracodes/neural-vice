@@ -1,8 +1,7 @@
 import { useMemo } from 'react'
 import { CylinderCollider, RigidBody } from '@react-three/rapier'
 import { ExtrudeGeometry, Shape } from 'three'
-import { glossy } from './materials'
-import { marble, tiled, tuftedVinyl } from './textures'
+import { chrome, glossy, marbleTop, tealEdge, tuftedVinyl, vinylSeat } from './materials'
 import { PALETTE } from './palette'
 
 /** Flat annulus sector extruded upward (y) — the building block of the curved booth. */
@@ -35,11 +34,11 @@ export function Booth({ position, rotationY = 0 }: { position: [number, number, 
   const mats = useMemo(
     () => ({
       base: glossy('boothBase', { color: PALETTE.deepTeal, shininess: 60 }),
-      cushion: glossy('boothSeat', { color: PALETTE.vinyl, shininess: 45, specular: '#6a4a5a' }),
-      back: glossy('boothBack', { map: tiled(tuftedVinyl(PALETTE.vinyl), 6, 1.2), shininess: 45, specular: '#6a4a5a' }),
-      chrome: glossy('chrome', { color: PALETTE.chrome, shininess: 120, specular: '#ffffff', emissive: '#1a1d22' }),
-      top: glossy('tableTop', { map: tiled(marble(), 1, 1), shininess: 110 }),
-      edge: glossy('tableEdge', { color: PALETTE.teal, shininess: 80 }),
+      cushion: vinylSeat(),
+      back: tuftedVinyl('boothBack', 6, 1.2),
+      chrome: chrome(),
+      top: marbleTop(),
+      edge: tealEdge(),
     }),
     [],
   )
