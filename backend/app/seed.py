@@ -10,9 +10,9 @@ import json
 import logging
 from pathlib import Path
 
-from . import repository
 from .responders import RESPONDERS
 from .schemas import NpcSource
+from .services.npcs import NpcService
 
 log = logging.getLogger(__name__)
 
@@ -26,8 +26,6 @@ def seed_npcs() -> int:
     for npc in npcs:
         if npc.responder and npc.responder not in RESPONDERS:
             raise ValueError(f"NPC '{npc.id}' has unknown responder '{npc.responder}' (known: {', '.join(RESPONDERS)})")
-    for npc in npcs:
-        repository.upsert_npc(npc)
-    repository.delete_npcs_except([n.id for n in npcs])
+    NpcService().sync(npcs)
     log.info("Seeded %d NPCs from %s", len(npcs), SEED_FILE.name)
     return len(npcs)

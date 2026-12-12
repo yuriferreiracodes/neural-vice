@@ -76,7 +76,7 @@ llvmpipe the browser is rendering in software, so low FPS is expected.
   ```bash
   docker compose run --rm --no-deps frontend npm run typecheck
   docker compose run --rm --no-deps frontend npm run build
-  docker compose exec backend pytest tests      # backend unit tests (prompts, NPC content, streamed replies)
+  docker compose exec backend pytest tests      # backend unit tests (prompts, NPC content, streamed replies, routes)
   ```
   Both Dockerfiles have a `prod` target (nginx, and uvicorn as non-root).
 - **Reset the database:** `docker compose down -v`. NPCs in `backend/app/data/npcs.json`
@@ -155,7 +155,10 @@ frontend/src/
   state/gameStore.ts     game phase, near NPC, pointer lock
   ui/                    title, pause, HUD, dialogue box
 backend/app/
-  main.py                FastAPI routes (list at /docs)
+  main.py                FastAPI app: routers, error -> status mapping, health
+  routers/               HTTP only: read the request, call a service (list at /docs)
+  services/              business logic per domain (npcs, conversations), SQL included;
+                         injected into routes with Depends()
   responders.py          who writes the NPC replies (openai or scripted)
   openai_responder.py    LangChain chain -> OpenAI
   prompts.py             shared system prompt for AI NPCs
@@ -163,7 +166,7 @@ backend/app/
   live_reply.py          streamed turn: reply text + voice, sentence by sentence (NDJSON)
   speech.py              NPC voice as streamed PCM (also GET /api/messages/{id}/speech)
   schemas.py             NPC and conversation schemas
-  repository.py, db.py   MySQL access and migrations
+  db.py                  MySQL connections and migrations
   data/npcs.json         NPC profiles
 ```
 
