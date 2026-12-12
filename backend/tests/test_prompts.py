@@ -73,7 +73,7 @@ def test_personality_needs_at_least_one_trait():
 
 
 def test_personality_survives_the_database_round_trip():
-    # repository.upsert_npc stores everything but id/name/role as JSON; _profile reads it back.
+    # NpcService.sync stores everything but id/name/role as JSON; npc_from_row reads it back.
     source = next(n for n in authored_npcs() if n.personality)
     stored = json.loads(json.dumps(source.model_dump(exclude={"id", "name", "role", "language"})))
     loaded = NpcSource(id=source.id, name=source.name, role=source.role, **stored).localized("en")
