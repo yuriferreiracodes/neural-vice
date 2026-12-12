@@ -175,7 +175,8 @@ Key decisions:
 - **Movement:** Rapier's kinematic character controller, in `useBeforePhysicsStep`.
   Slide, autostep and snap-to-ground use the exact collider state of that step. The
   animation follows the real speed, so a player who pushes a wall plays idle, not run.
-- **Camera:** five rays from the pivot hit only the world, not stools, chairs or NPCs.
+- **Camera:** a small sphere swept from the pivot (one Rapier shape cast) hits only the
+  world, not stools, chairs or NPCs.
   The camera moves in fast and out slowly. It turns behind a walking player after 1
   second without mouse input. Running pulls it back and widens the FOV. Tune it in
   `CAMERA`.

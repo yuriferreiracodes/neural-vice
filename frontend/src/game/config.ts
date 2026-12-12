@@ -53,10 +53,11 @@ export const CAMERA = {
   mouseSensitivity: 0.0024,
   /** Per-event mouse deltas above this (px) are treated as glitches and ignored. */
   maxMouseDelta: 250,
-  /** Pull the camera this far in front of a hit surface. */
-  collisionMargin: 0.22,
-  /** Radius of the probe rays bundle that approximates a sphere cast. */
+  /** Radius of the sphere swept from the player to the camera to find walls in between. */
   probeRadius: 0.14,
+  /** Extra gap kept in front of the point where that sphere touches a surface. With the
+   *  radius, the camera stays probeRadius + collisionMargin (0.22 m) from a wall it faces. */
+  collisionMargin: 0.08,
   /** Distance recovery speed after an obstruction clears (1/s). Retraction is instant. */
   recoverRate: 4,
   /** GTA-style: swing behind the player after this many seconds without mouse input while moving. */

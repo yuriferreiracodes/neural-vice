@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useRapier } from '@react-three/rapier'
 import { MathUtils, PerspectiveCamera, Vector3 } from 'three'
@@ -9,10 +9,8 @@ import { useGameStore } from '../../state/gameStore'
 
 const _pivot = new Vector3()
 const _dir = new Vector3()
-const _right = new Vector3()
-const _up = new Vector3()
-const _origin = new Vector3()
 const WORLD_UP = new Vector3(0, 1, 0)
+const NO_ROTATION = { x: 0, y: 0, z: 0, w: 1 }
 
 function angleDelta(from: number, to: number) {
   return MathUtils.euclideanModulo(to - from + Math.PI, Math.PI * 2) - Math.PI
@@ -21,14 +19,15 @@ function angleDelta(from: number, to: number) {
 /**
  * GTA-style third-person orbit camera.
  * - Mouse (pointer lock, or drag as a fallback) orbits around the player.
- * - A bundle of rays approximates a sphere cast so walls never get between
- *   the camera and the player; it snaps in instantly and eases back out.
+ * - A sphere cast from the player to the camera keeps walls from getting between
+ *   them; the camera snaps in instantly and eases back out.
  * - After a short time without mouse input it swings back behind a moving player.
  */
 export function ThirdPersonCamera() {
   const camera = useThree((s) => s.camera) as PerspectiveCamera
   const gl = useThree((s) => s.gl)
   const { world, rapier } = useRapier()
+  const probe = useMemo(() => new rapier.Ball(CAMERA.probeRadius), [rapier])
   const smoothedPivot = useRef<Vector3 | null>(null)
   const dragging = useRef(false)
   /** 0 = walking/idle, 1 = running; eased so the zoom-out breathes. */
@@ -127,26 +126,20 @@ export function ThirdPersonCamera() {
     const { yaw, pitch } = cameraRuntime
     _dir.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).normalize()
 
-    // Collision: shortest hit among a centre ray and four offset rays.
-    _right.crossVectors(WORLD_UP, _dir).normalize()
-    _up.crossVectors(_dir, _right).normalize()
-    let allowed: number = wantDistance
-    const offsets = [
-      [0, 0],
-      [1, 0],
-      [-1, 0],
-      [0, 1],
-      [0, -1],
-    ]
-    for (const [ox, oy] of offsets) {
-      _origin
-        .copy(pivot)
-        .addScaledVector(_right, ox * CAMERA.probeRadius)
-        .addScaledVector(_up, oy * CAMERA.probeRadius)
-      const ray = new rapier.Ray(_origin, _dir)
-      const hit = world.castRay(ray, wantDistance + CAMERA.collisionMargin, true, undefined, collisionGroups.cameraProbe)
-      if (hit) allowed = Math.min(allowed, hit.timeOfImpact - CAMERA.collisionMargin)
-    }
+    // Collision: sweep a small sphere from the pivot toward the camera. _dir is a unit
+    // vector, so the time of impact is the distance the sphere's centre travelled.
+    const hit = world.castShape(
+      pivot,
+      NO_ROTATION,
+      _dir,
+      probe,
+      0,
+      wantDistance + CAMERA.collisionMargin,
+      true,
+      undefined,
+      collisionGroups.cameraProbe,
+    )
+    let allowed = hit ? Math.min(wantDistance, hit.time_of_impact - CAMERA.collisionMargin) : wantDistance
     allowed = Math.max(allowed, CAMERA.minDistance * 0.5)
 
     // Snap in immediately, ease back out.
