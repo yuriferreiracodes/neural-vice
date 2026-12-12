@@ -1,9 +1,10 @@
-import type { ReactNode } from 'react'
 import { useProgress } from '@react-three/drei'
 import { startOrResume } from '../game/session'
 import { LANGUAGES, LANGUAGE_NAMES, useLanguage, useT } from '../i18n'
 import { useSettingsStore } from '../state/settingsStore'
 import { speechRecognitionSupported } from '../voice/speechRecognition'
+import { SettingsButton } from './SettingsMenu'
+import { Switch } from './Switch'
 
 export function TitleScreen() {
   const t = useT()
@@ -32,7 +33,7 @@ export function TitleScreen() {
       <LanguagePicker />
       <div className="title-toggles" onClick={(e) => e.stopPropagation()}>
         <VoiceChatToggle />
-        <DebugToggle />
+        <SettingsButton />
       </div>
     </div>
   )
@@ -63,38 +64,6 @@ export function LanguagePicker() {
   )
 }
 
-/** A labelled on/off switch. */
-function Switch({ icon, label, on, onChange, disabled, testId }: {
-  icon: ReactNode
-  label: string
-  on: boolean
-  onChange: (on: boolean) => void
-  disabled?: boolean
-  testId: string
-}) {
-  const t = useT()
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      disabled={disabled}
-      className={`toggle ${on ? 'is-on' : ''}`}
-      data-testid={testId}
-      onClick={() => onChange(!on)}
-    >
-      <span className="toggle-icon" aria-hidden="true">
-        {icon}
-      </span>
-      <span>{label}</span>
-      <span className="toggle-track" aria-hidden="true">
-        <span className="toggle-thumb" />
-      </span>
-      <span className="toggle-state">{on ? t.title.on : t.title.off}</span>
-    </button>
-  )
-}
-
 /** Voice chat on/off; the choice is remembered by the browser. */
 function VoiceChatToggle() {
   const t = useT()
@@ -106,22 +75,6 @@ function VoiceChatToggle() {
       <Switch icon={<MicIcon />} label={t.title.voiceChat} on={on} onChange={setVoiceChat} disabled={!supported} testId="voice-toggle" />
       {!supported && <div className="toggle-note">{t.title.voiceUnsupported}</div>}
     </div>
-  )
-}
-
-/** Performance overlay (FPS, draw calls...) on/off; also remembered. */
-function DebugToggle() {
-  const t = useT()
-  const on = useSettingsStore((s) => s.debug)
-  const setDebug = useSettingsStore((s) => s.setDebug)
-  return <Switch icon={<PulseIcon />} label={t.title.debug} on={on} onChange={setDebug} testId="debug-toggle" />
-}
-
-function PulseIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M2.5 12h4l2.5-7 5 14 2.5-7h5" />
-    </svg>
   )
 }
 

@@ -33,10 +33,15 @@ const en = {
     enter: 'Click to enter',
     language: 'Language',
     voiceChat: 'Voice chat',
-    debug: 'Debug',
     on: 'On',
     off: 'Off',
     voiceUnsupported: 'Needs Chrome or Edge',
+  },
+  settings: {
+    title: 'Settings',
+    graphicsDebug: 'Graphics debug',
+    coordinates: 'Coordinates',
+    close: 'Close',
   },
   controls: {
     move: 'move',
@@ -93,10 +98,15 @@ const ptBR: Strings = {
     enter: 'Clique para entrar',
     language: 'Idioma',
     voiceChat: 'Chat por voz',
-    debug: 'Debug',
     on: 'Ligado',
     off: 'Desligado',
     voiceUnsupported: 'Precisa do Chrome ou Edge',
+  },
+  settings: {
+    title: 'Configurações',
+    graphicsDebug: 'Debug de gráficos',
+    coordinates: 'Coordenadas',
+    close: 'Fechar',
   },
   controls: {
     move: 'andar',
