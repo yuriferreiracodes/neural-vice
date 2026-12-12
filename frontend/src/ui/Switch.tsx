@@ -24,11 +24,15 @@ export function Switch({ icon, label, on, onChange, disabled, testId }: {
       <span className="toggle-icon" aria-hidden="true">
         {icon}
       </span>
-      <span>{label}</span>
+      <span className="toggle-label">{label}</span>
       <span className="toggle-track" aria-hidden="true">
         <span className="toggle-thumb" />
       </span>
-      <span className="toggle-state">{on ? t.title.on : t.title.off}</span>
+      {/* Both words share one cell, so the switch is as wide on as off; only the current one shows. */}
+      <span className="toggle-state">
+        <span className={on ? undefined : 'is-hidden'}>{t.title.on}</span>
+        <span className={on ? 'is-hidden' : undefined}>{t.title.off}</span>
+      </span>
     </button>
   )
 }
