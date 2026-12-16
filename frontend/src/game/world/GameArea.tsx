@@ -7,7 +7,6 @@ import { glossy, lambert, neon } from './materials'
 import { PALETTE } from './palette'
 import { Booth } from './Booth'
 import { BistroSet } from './BistroSet'
-import { PottedPalm } from './Palm'
 import { BACK_DOOR, POOL, ROOM } from './layout'
 import { Pendant } from './Decor'
 import { Column } from './Column'
@@ -140,10 +139,8 @@ function NeonPalmSign({ position, rotationY, size = 1.3 }: { position: [number, 
 export function GameArea() {
   return (
     <group>
-      {/* back corner: the double door, flanked by palms; the pool table runs along the east wall */}
+      {/* back corner: the double door; the pool table runs along the east wall */}
       <DoubleDoor position={[BACK_DOOR.x, 0, ROOM.minZ]} width={BACK_DOOR.width} height={BACK_DOOR.height} />
-      <PottedPalm position={[3.65, 0, -6.55]} scale={0.75} seed={5} />
-      <PottedPalm position={[6.45, 0, -6.55]} scale={0.85} seed={3} />
       <PoolTable position={[POOL.x, 0, POOL.z]} rotationY={Math.PI / 2} />
       <Pendant position={[POOL.x, 0, POOL.z]} color="#ffd9a0" shadeColor={PALETTE.hotPink} lightColor="#fff0d8" bulbHeight={2.35} />
       {/* cue rack */}
