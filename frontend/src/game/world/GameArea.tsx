@@ -7,13 +7,13 @@ import { glossy, lambert, neon } from './materials'
 import { PALETTE } from './palette'
 import { Booth } from './Booth'
 import { BistroSet } from './BistroSet'
-import { PottedPalm } from './Palm'
-import { ROOM } from './layout'
+import { BACK_DOOR, POOL, ROOM } from './layout'
 import { Pendant } from './Decor'
 import { Column } from './Column'
+import { DoubleDoor } from './DoubleDoor'
 import { Corona } from './Corona'
 
-function PoolTable({ position }: { position: [number, number, number] }) {
+function PoolTable({ position, rotationY = 0 }: { position: [number, number, number]; rotationY?: number }) {
   const L = 2.5
   const W = 1.4
   const H = 0.82
@@ -24,7 +24,7 @@ function PoolTable({ position }: { position: [number, number, number] }) {
   const rack: [number, number][] = []
   for (let row = 0; row < 4; row++) for (let i = 0; i <= row; i++) rack.push([0.55 + row * 0.055, (i - row / 2) * 0.062])
   return (
-    <group position={position}>
+    <group position={position} rotation-y={rotationY}>
       {[
         [-L / 2 + 0.15, -W / 2 + 0.15],
         [L / 2 - 0.15, -W / 2 + 0.15],
@@ -135,18 +135,20 @@ function NeonPalmSign({ position, rotationY, size = 1.3 }: { position: [number, 
   )
 }
 
-/** East side: pool table, café tables, jukebox, pillars. */
+/** East side: back door, pool table, café tables, jukebox, pillars. */
 export function GameArea() {
   return (
     <group>
-      <PoolTable position={[6.1, 0, -4.4]} />
-      <Pendant position={[6.1, 0, -4.4]} color="#ffd9a0" shadeColor={PALETTE.hotPink} lightColor="#fff0d8" bulbHeight={2.35} />
+      {/* back corner: the double door; the pool table runs along the east wall */}
+      <DoubleDoor position={[BACK_DOOR.x, 0, ROOM.minZ]} width={BACK_DOOR.width} height={BACK_DOOR.height} />
+      <PoolTable position={[POOL.x, 0, POOL.z]} rotationY={Math.PI / 2} />
+      <Pendant position={[POOL.x, 0, POOL.z]} color="#ffd9a0" shadeColor={PALETTE.hotPink} lightColor="#fff0d8" bulbHeight={2.35} />
       {/* cue rack */}
-      <mesh position={[8.95, 1.6, -4.4]} material={lambert('creamTrim', { color: PALETTE.cream })}>
+      <mesh position={[8.95, 1.6, POOL.z]} material={lambert('creamTrim', { color: PALETTE.cream })}>
         <boxGeometry args={[0.05, 0.12, 1.0]} />
       </mesh>
       {[-0.35, -0.12, 0.12, 0.35].map((dz) => (
-        <mesh key={dz} position={[8.9, 1.05, -4.4 + dz]} rotation-z={0.03} material={lambert('cue', { color: '#c9a36b' })}>
+        <mesh key={dz} position={[8.9, 1.05, POOL.z + dz]} rotation-z={0.03} material={lambert('cue', { color: '#c9a36b' })}>
           <cylinderGeometry args={[0.008, 0.014, 1.45, 5]} />
         </mesh>
       ))}
@@ -158,8 +160,6 @@ export function GameArea() {
       <BistroSet position={[5.0, 0, 4.3]} rotationY={0.3} />
 
       <Jukebox position={[ROOM.maxX - 0.32, 0, -1.0]} rotationY={-Math.PI / 2} />
-      <PottedPalm position={[8.4, 0, -6.4]} seed={3} />
-      <PottedPalm position={[3.9, 0, -3.1]} scale={0.9} seed={5} />
 
       <Column position={[-3.7, 0, 1.4]} accent={PALETTE.hotPink} />
       <Column position={[3.7, 0, 1.4]} />

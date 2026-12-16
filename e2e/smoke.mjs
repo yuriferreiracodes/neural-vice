@@ -239,15 +239,21 @@ try {
     check(`${w.name} blocks the player`, w.ok(p) && Math.abs(p.y) < 0.1, fmt(p))
   }
 
-  // --- collision: pillar & pool table ---
+  // --- collision: pillar, pool table & back door ---
   await teleport(-3.7, 4, Math.PI)
   await hold(['w'], 2500)
   const atPillar = await player()
   check('pillar blocks the player', atPillar.z > 1.4 + 0.3, fmt(atPillar))
-  await teleport(6.1, -2.0, Math.PI)
+  // Start close: headless WebGL runs at a few FPS, so the player covers little ground.
+  await teleport(7.65, -2.9, Math.PI)
   await hold(['w'], 2500)
   const atPool = await player()
-  check('pool table blocks the player', atPool.z > -3.7 + 0.25, fmt(atPool))
+  check('pool table blocks the player', atPool.z > -3.65 + 0.2, fmt(atPool))
+  // The door stands out of the north wall, so it stops the player before the wall would.
+  await teleport(5.0, -6.0, Math.PI)
+  await hold(['w'], 2500)
+  const atDoor = await player()
+  check('back door is closed', atDoor.z > -6.72, fmt(atDoor))
 
   // --- camera collision: back against the south wall, camera must stay inside the room ---
   await teleport(-4, 5.8, Math.PI) // facing north; camera sits behind (south), toward the wall
@@ -460,6 +466,7 @@ try {
     { name: '16-view-east', at: [3.0, 2.5], yaw: Math.PI / 2, cam: [Math.PI / 2 + Math.PI, 0.15] },
     { name: '17-view-entrance', at: [0.5, 1.0], yaw: 0, cam: [Math.PI, 0.15] },
     { name: '18-view-daisy', at: [0.8, 2.8], yaw: Math.PI / 2, cam: [Math.PI / 2 + Math.PI - 0.35, 0.12] },
+    { name: '19-view-back-door', at: [4.2, -1.6], yaw: 2.64, cam: [2.64 - Math.PI, 0.12] },
   ]
   for (const v of views) {
     await teleport(v.at[0], v.at[1], v.yaw)

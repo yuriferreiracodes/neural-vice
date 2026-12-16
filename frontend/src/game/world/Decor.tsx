@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import { AdditiveBlending, MeshBasicMaterial, type Group } from 'three'
 import { lambert, neon } from './materials'
 import { neonText, poster, verticalFade } from './textures'
-import { PENDANT_XS, ROOM } from './layout'
+import { BACK_DOOR, PENDANT_XS, ROOM } from './layout'
 import { Corona } from './Corona'
 import { NeonWave } from './NeonWave'
 import { PottedPalm } from './Palm'
@@ -118,9 +118,9 @@ export function Decor() {
       <Poster kind="cocktail" position={[ROOM.maxX - 0.02, 1.9, -2.9]} rotationY={-Math.PI / 2} />
       <Poster kind="synth" position={[ROOM.minX + 0.02, 1.9, -1.2]} rotationY={Math.PI / 2} />
 
-      <WallNeon text="Cocktails" color={PALETTE.aqua} position={[6.1, 3.0, ROOM.minZ + 0.03]} rotationY={0} />
+      <WallNeon text="Cocktails" color={PALETTE.aqua} position={[BACK_DOOR.x, 3.05, ROOM.minZ + 0.03]} rotationY={0} />
       <WallNeon text="Port Neon" color="#ffd23f" position={[ROOM.maxX - 0.03, 2.9, -1.0]} rotationY={-Math.PI / 2} width={2.0} />
-      <pointLight position={[6.1, 2.7, -6.2]} color={PALETTE.aqua} intensity={4} distance={6} decay={2} />
+      <pointLight position={[BACK_DOOR.x, 2.7, -6.2]} color={PALETTE.aqua} intensity={4} distance={6} decay={2} />
 
       {/* beach-deco squiggles above the windows */}
       <NeonWave position={[-5.4, 3.2, ROOM.maxZ - 0.06]} length={3.2} color={PALETTE.hotPink} />
