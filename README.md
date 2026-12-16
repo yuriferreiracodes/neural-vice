@@ -207,6 +207,12 @@ Key decisions:
     one bent chrome tube (sled base and back frame) with a foot rail, a rounded vinyl
     seat and a tufted backrest with teal piping, and a blob shadow. The parts that share
     a material are merged once, so a whole set takes five draw calls (plus the shadows).
+  - `world/DoubleDoor.tsx`: the back door, in the north wall next to the pool table.
+    It has two lacquered 80s diner swing doors with porthole windows and chrome plates,
+    in a stepped art-deco frame with a pink neon inlay. It is closed for now and will
+    lead to the next room (`BACK_DOOR` in `world/layout.ts`). It takes six draw calls.
+
+  To merge parts that share a material, use `place` and `merge` in `world/geometry.ts`.
 
   The other props (lamp, frames, rug, round tables, door, crates, jars) are still
   KayKit models.

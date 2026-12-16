@@ -9,9 +9,9 @@ import { useMemo } from 'react'
 import { CylinderCollider, RigidBody } from '@react-three/rapier'
 import { type BufferGeometry, Curve, CylinderGeometry, Euler, Matrix4, QuadraticBezierCurve3, TubeGeometry, Vector3 } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { BlobShadow } from '../characters/BlobShadow'
 import { collisionGroups } from '../config'
+import { merge, place } from './geometry'
 import { chrome, marbleTop, tealEdge, tuftedVinyl, vinylSeat } from './materials'
 
 /** Chairs sit on local -Z and +Z, this far from the table centre, facing it. */
@@ -102,10 +102,6 @@ function atHeight(a: Vector3, b: Vector3, y: number) {
   return new Vector3().lerpVectors(a, b, (y - a.y) / (b.y - a.y))
 }
 
-function place(g: BufferGeometry, [x, y, z]: [number, number, number], rotation = new Euler()) {
-  return g.applyMatrix4(new Matrix4().makeRotationFromEuler(rotation).setPosition(x, y, z))
-}
-
 /** One chair in its own space (front toward +Z), grouped by material. */
 function chairParts(): Partial<Parts> {
   const rightSide = [LEG_TOP, FRONT_FOOT, REAR_FOOT, POST_TOP]
@@ -133,13 +129,6 @@ function chairParts(): Partial<Parts> {
       place(backPiping, [0, BACK.y, backZ], lean),
     ],
   }
-}
-
-function merge(parts: BufferGeometry[]) {
-  // RoundedBoxGeometry has no index; the others do, and merging needs them all alike
-  const merged = mergeGeometries(parts.map((g) => (g.index ? g.toNonIndexed() : g)))
-  if (!merged) throw new Error('BistroSet: could not merge geometry')
-  return merged
 }
 
 let shared: Record<Part, BufferGeometry> | null = null
